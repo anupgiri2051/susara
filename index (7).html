@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1e293b">
+<title>Susara POS - Staff Terminal</title>
+<style>
+:root{--pri:#1e293b;--acc:#f97316;--bg:#f8fafc;--card:#fff;--txt:#0f172a;--mut:#64748b;--bd:#e2e8f0;--ok:#10b981;--bad:#ef4444;--blue:#3b82f6;--navh:52px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:calc(96px + env(safe-area-inset-bottom));user-select:none;overscroll-behavior-y:none}
+body.lock{overflow:hidden}
+nav{background:var(--pri);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:100;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.brand{font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.navr{display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:8px}
+.dot.on{background:var(--ok)}
+.nbtn{position:relative;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;padding:8px 11px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.nbtn .bd{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#fff;min-width:20px;height:20px;border-radius:10px;font-size:.72rem;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tbl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:10px;font-size:.85rem}
+.tbl input{width:60px;padding:6px;border:0;border-radius:6px;font-weight:700;text-align:center;font-size:1rem;user-select:text}
+.stats{display:flex;gap:8px;max-width:900px;margin:10px auto 0;padding:0 16px;overflow-x:auto;scroll-snap-type:x proximity}
+.st{flex:1;min-width:105px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+.st small{display:block;color:var(--mut);font-size:.72rem;font-weight:600;text-transform:uppercase}
+.st b{font-size:1.05rem}.st.main{background:var(--pri);color:#fff;border-color:var(--pri)}.st.main small{color:#94a3b8}.st.main b{color:#fdba74;font-size:1.2rem}
+.tools{position:sticky;top:var(--navh);z-index:90;background:var(--bg);padding:10px 16px 6px;max-width:900px;margin:0 auto}
+#search{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:10px;font-size:1rem;user-select:text}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chip{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--bd);background:#fff;font-weight:600;font-size:.85rem;cursor:pointer;min-height:40px;scroll-snap-align:start}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.container{max-width:900px;margin:0 auto;padding:0 16px 16px}
+.sec{margin:20px 0 10px;font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.item{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 8px 12px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer;transition:transform .1s;touch-action:manipulation}
+.item:active{transform:scale(.96);border-color:var(--acc)}
+.item .n{font-weight:600;font-size:.92rem;line-height:1.25}
+.item .p{margin-top:auto;padding-top:6px;font-weight:700;color:var(--acc)}
+.item .b{position:absolute;top:-7px;right:-7px;background:var(--acc);color:#fff;min-width:24px;height:24px;border-radius:12px;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+.item .ph{height:88px;border-radius:8px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center;font-size:2.6rem;margin-bottom:8px}
+.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.item.out{opacity:.45;cursor:not-allowed}.item.out:active{transform:none}
+.item .so{position:absolute;top:14px;left:14px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
+.empty{text-align:center;color:var(--mut);padding:40px}
+
+.drawer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:900px;background:var(--pri);color:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 25px rgba(0,0,0,.25);z-index:1000;display:none;max-height:88vh;max-height:88dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:contain}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 18px 14px;cursor:pointer;font-weight:700;position:sticky;top:0;background:var(--pri);z-index:2}
+.bar::before{content:"";position:absolute;top:7px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:rgba(255,255,255,.3)}
+.bar .tot{font-size:1.25rem;color:#fdba74}
+.go2{background:var(--acc);color:#fff;padding:9px 16px;border-radius:20px;font-size:.85rem;margin-left:8px}
+.body{padding:0 18px 18px;display:none}
+.drawer.open .body{display:block}
+.seg{display:flex;gap:6px;margin:2px 0 6px}
+.seg button,.pay button{flex:1;padding:10px 6px;border-radius:8px;border:2px solid transparent;background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;min-height:44px}
+.seg button.on,.pay button.on{border-color:var(--acc);background:rgba(249,115,22,.25)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);gap:8px}
+.row .nm{flex:1;font-size:.92rem;cursor:pointer;min-width:0}
+.inote{display:block;color:#fdba74;font-size:.75rem;margin-top:2px}.inote.add{color:#64748b}
+.ks{display:block;color:#6ee7b7;font-size:.72rem;margin-top:1px}.ks.pend{color:#93c5fd}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{min-width:40px;height:40px;border-radius:8px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer}
+.qty b{min-width:20px;text-align:center}
+.amt{min-width:70px;text-align:right}
+.fld{display:flex;gap:8px;margin-top:12px;align-items:center}
+.fld label{font-size:.8rem;color:#94a3b8;min-width:70px}
+.fld input{flex:1;min-width:0;padding:10px;border:0;border-radius:8px;font-size:1rem;user-select:text;min-height:46px}
+#dmode{min-width:54px;min-height:46px;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;cursor:pointer;font-size:1rem}
+.pay{display:flex;gap:8px;margin-top:12px}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;padding:9px 4px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:8px;font-weight:700;cursor:pointer}
+.sum{display:flex;justify-content:space-between;font-size:.9rem;color:#cbd5e1;margin-top:8px}
+.grand{font-size:1.3rem;font-weight:800;color:#fff;margin-top:6px}
+.chg{color:#6ee7b7}
+.acts{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;background:var(--pri);padding:12px 0 8px}
+.btn{border:0;padding:14px 10px;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;color:#fff}
+.btn:disabled{opacity:.5}
+.go{background:var(--ok);flex:2}.clr{background:var(--bad);flex:none;width:56px}.kot{background:var(--blue);flex:1.2}
+#backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:900;display:none}
+
+#panelWrap{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:1500;display:none;align-items:flex-start;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 12px 12px}
+#panelWrap.on{display:flex}
+.panel{background:#fff;border-radius:14px;width:100%;max-width:580px;max-height:80vh;max-height:80dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.phd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#fff;font-weight:800;z-index:1}
+.phd button{border:0;background:#f1f5f9;border-radius:8px;width:36px;height:36px;font-size:1.1rem;cursor:pointer}
+.pc{padding:12px 16px 16px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tcard{text-align:left;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit}
+.tcard b{font-size:1.15rem}.tcard.cur{border-color:var(--acc);background:#fff7ed}
+.tcard small{color:var(--mut)}.tcard .pend{color:var(--blue);font-weight:700}
+.newt{display:flex;gap:8px;margin-top:14px}
+.newt input{flex:1;padding:10px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;user-select:text}
+.sbtn{border:1px solid var(--bd);background:#f8fafc;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;color:var(--txt)}
+.sbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.orow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:center}
+.orow small{color:var(--mut)}
+.orow.void .oinfo{opacity:.5;text-decoration:line-through}
+.vtag{background:#fee2e2;color:var(--bad);font-size:.7rem;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:4px}
+
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;z-index:4000;display:none;font-weight:600;max-width:92vw;text-align:center}
+#toast.err{background:var(--bad)}
+#receipt{display:none}
+@media print{
+ @page{margin:0}
+ body{padding:0!important}
+ body>*:not(#receipt){display:none!important}
+ #receipt{display:block;width:58mm;padding:2mm;font-family:monospace;font-size:11px;white-space:pre;color:#000}
+}
+
+@media (max-width:480px){
+ .brand{font-size:.92rem}.lbl,.hide-s{display:none}
+ .nbtn{padding:8px 9px}
+ .tbl{padding:3px 8px;gap:6px}.tbl input{width:52px}
+ .tools{padding:8px 10px 4px}.stats{padding:0 10px}.container{padding:0 10px 10px}
+ .stats{gap:6px}.st{min-width:92px;padding:6px 10px}.st b{font-size:.95rem}.st.main{min-width:120px}.st.main b{font-size:1.05rem}
+ .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .item .ph{height:74px;font-size:2.2rem}
+ .seg button{font-size:.78rem}
+}
+@media (min-width:600px) and (max-width:999px){
+ .grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+ .item{min-height:100px}.item .n{font-size:1rem}
+}
+@media (min-width:1000px){
+ body{padding-right:390px;padding-bottom:20px}
+ .container,.tools,.stats{max-width:none}
+ .tools{padding-top:12px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+ .item .ph{height:104px}
+ .drawer{display:flex!important;flex-direction:column;top:0;bottom:0;right:0;left:auto;transform:none;width:390px;max-width:none;max-height:none;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.2);padding-bottom:0}
+ .bar{cursor:default;padding-top:16px}.bar::before,.go2{display:none}
+ .body{display:block!important;flex:1;overflow-y:auto}
+ #backdrop{display:none!important}
+ #cartItems .empty{color:#94a3b8;padding:30px 10px}
+}
+body:not(.authed)>*:not(#login):not(#toast){display:none!important}
+</style>
+</head>
+<body>
+<nav>
+ <div class="brand">☕ <span id="bname">SUSARA CAFFE</span><span class="hide-s"> POS</span><span id="dot" class="dot" title="Connection"></span></div>
+ <div class="navr">
+  <button class="nbtn" id="tablesBtn" title="Open tables">🪑<span class="lbl"> Tables</span><span class="bd" id="tblCount" style="display:none">0</span></button>
+  <button class="nbtn" id="recentBtn" title="Today's orders">🧾<span class="lbl"> Orders</span></button>
+  <div class="tbl"><span>Table</span><input type="text" id="tableNum" value="1" maxlength="12" inputmode="text" enterkeyhint="go"></div>
+  <button class="nbtn" id="logout" title="Logout">⎋</button>
+ </div>
+</nav>
+<div class="stats">
+ <div class="st main"><small>Today's Sales</small><b>Rs <span id="stSales">0</span></b></div>
+ <div class="st"><small>Orders</small><b id="stOrders">0</b></div>
+ <div class="st"><small>Cash</small><b>Rs <span id="stCash">0</span></b></div>
+ <div class="st"><small>QR / Card</small><b>Rs <span id="stDig">0</span></b></div>
+</div>
+<div class="tools">
+ <input id="search" type="search" placeholder="Search menu…  (press / )" autocomplete="off">
+ <div class="chips" id="chips"></div>
+</div>
+<div class="container"><div id="menuContainer" class="empty">Loading menu…</div></div>
+
+<div id="backdrop"></div>
+<div id="drawer" class="drawer">
+ <div class="bar" id="bar"><span id="cnt">0 items</span><span><span class="tot">Rs <span id="barTotal">0</span></span> <span class="go2">Order ▲</span></span></div>
+ <div class="body">
+  <div class="seg" id="otype"><button data-t="Dine-in" class="on">🍽 Dine-in</button><button data-t="Takeaway">🥡 Takeaway</button><button data-t="Delivery">🛵 Delivery</button></div>
+  <div id="cartItems"></div>
+  <div class="fld"><label>Note</label><input id="note" placeholder="e.g. less sugar, birthday"></div>
+  <div class="fld"><label>Discount</label><input id="disc" type="number" min="0" inputmode="decimal" placeholder="0"><button id="dmode" title="Switch Rs / %">Rs</button></div>
+  <div class="pay" id="pay"><button data-m="Cash" class="on">Cash</button><button data-m="QR">QR / Wallet</button><button data-m="Card">Card</button></div>
+  <div class="fld" id="cashRow"><label>Received</label><input id="recv" type="number" min="0" inputmode="numeric" placeholder="Rs"></div>
+  <div class="quick" id="quick"></div>
+  <div class="sum"><span>Subtotal</span><span>Rs <span id="sub">0</span></span></div>
+  <div class="sum" id="discRow" style="display:none"><span>Discount</span><span>− Rs <span id="discV">0</span></span></div>
+  <div class="sum" id="svcRow" style="display:none"><span id="svcL">Service</span><span>Rs <span id="svcV">0</span></span></div>
+  <div class="sum" id="vatRow" style="display:none"><span id="vatL">VAT</span><span>Rs <span id="vatV">0</span></span></div>
+  <div class="sum grand"><span>TOTAL</span><span>Rs <span id="grand">0</span></span></div>
+  <div class="sum chg" id="chgRow" style="display:none"><span>Change</span><span>Rs <span id="chg">0</span></span></div>
+  <div class="acts"><button class="btn kot" id="kotBtn" title="Print kitchen ticket for new items">🍳 KOT</button><button class="btn go" id="goBtn" title="Ctrl+Enter">PAY &amp; PRINT</button><button class="btn clr" id="clrBtn" title="Clear order">✕</button></div>
+ </div>
+</div>
+
+<div id="panelWrap"><div class="panel"><div class="phd"><span id="pTitle"></span><button id="pClose">✕</button></div><div class="pc" id="pBody"></div></div></div>
+
+<div id="login" style="position:fixed;inset:0;background:#0f172a;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px">
+ <div style="background:#fff;border-radius:14px;padding:26px;width:100%;max-width:340px">
+  <h2 style="margin:0 0 14px;text-align:center">☕ Staff Login</h2>
+  <div id="lload" style="text-align:center;padding:14px;color:#64748b;font-weight:600">Checking login…</div>
+  <form id="lform" style="display:none">
+  <input id="lemail" type="email" autocomplete="username" placeholder="Staff email" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;user-select:text">
+  <input id="lpass" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;padding:12px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;user-select:text">
+  <button id="loginBtn" type="submit" class="btn go" style="width:100%">SIGN IN</button>
+  <div id="lerr" style="color:#ef4444;font-size:.85rem;margin-top:8px;text-align:center"></div>
+  </form>
+ </div>
+</div>
+<div id="toast"></div>
+<pre id="receipt"></pre>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, onValue, get, set, push, update, increment, serverTimestamp, runTransaction, query as fq, orderByChild, equalTo, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBHzpuRGip1KJoqeDm4wSgEpYJNvTzvJdI",
+  authDomain: "susara-pos.firebaseapp.com",
+  databaseURL: "https://susara-pos-default-rtdb.firebaseio.com",
+  projectId: "susara-pos",
+  storageBucket: "susara-pos.firebasestorage.app",
+  messagingSenderId: "928003326934",
+  appId: "1:928003326934:web:63d37126704fa557615a77"
+});
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+const ICONS = [
+  [/iced|cold coffee/i,'🧋'],[/coke|cold drink/i,'🥤'],[/espresso|americano|cappuccino|latte|coffee/i,'☕'],
+  [/chocolate/i,'🍫'],[/tea/i,'🍵'],[/omelette/i,'🍳'],[/chana/i,'🫘'],[/toast/i,'🍞'],[/momo/i,'🥟'],
+  [/chow ?mein|thukpa|noodle/i,'🍜'],[/sandwich/i,'🥪'],[/burger/i,'🍔'],[/roll/i,'🌯'],[/fries/i,'🍟'],
+  [/nugget|chilli/i,'🍗'],[/paneer/i,'🧀'],[/mango/i,'🥭'],[/banana/i,'🍌'],[/lassi/i,'🥛'],[/egg|anda/i,'🥚'],
+  [/cake|pastry|brownie/i,'🍰'],[/juice/i,'🧃'],[/pizza/i,'🍕'],[/rice|biryani/i,'🍛']
+];
+const iconFor = n => (ICONS.find(x => x[0].test(n || '')) || [0, '🍽️'])[1];
+const okPhoto = p => typeof p === 'string' && /^(data:image\/|https:\/\/)/.test(p);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const localDate = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const load = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const tkey = t => (String(t ?? '').trim() || '-').replace(/[.#$\[\]\/]/g, '_').slice(0, 20);
+const arr = v => Array.isArray(v) ? v.filter(Boolean) : Object.values(v || {});
+const ago = ts => { const m = Math.max(0, Math.round((Date.now() - (ts || 0)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
+
+const DEF_SET = { name: 'SUSARA CAFFE', address: '', phone: '', pan: '', service: 0, vat: 0, footer: 'Thank You! Visit Again' };
+let settings = { ...DEF_SET, ...load('settingsCache', {}) };
+const DEVICE = load('deviceId', null) || (() => { const d = Math.random().toString(36).slice(2, 10); save('deviceId', d); return d; })();
+
+let menu = [], cart = [], cat = 'All', query = '', method = 'Cash', otype = 'Dine-in', discMode = 'rs', busy = false;
+let me = { uid: '', name: '' }, curTable = '1', openOrders = {}, prevOpen = {}, firstOpen = true, syncT = null, lastLocalWrite = 0;
+let panelKind = '', recentCache = [];
+
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 4500 : 2200);
+}
+
+onValue(ref(db, '.info/connected'), s => $('dot').classList.toggle('on', s.val() === true));
+
+/* ---------- Menu ---------- */
+const startMenu = () => onValue(ref(db, 'menu'), snap => {
+  const data = snap.val();
+  if (!data) { menu = []; render(); toast('Menu is empty - ask admin to load it', true); return; }
+  menu = Object.keys(data).map(id => ({ id, ...data[id] })).filter(i => i.name && Number(i.price) >= 0);
+  save('menuCache', menu);
+  render();
+});
+
+function render() { renderChips(); renderMenu(); renderCart(false); }
+
+function renderChips() {
+  const cats = ['All', ...new Set(menu.map(i => i.category))];
+  if (!cats.includes(cat)) cat = 'All';
+  $('chips').innerHTML = cats.map(c => `<button class="chip ${c === cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+
+function renderMenu() {
+  const q = query.trim().toLowerCase();
+  const list = menu.filter(i => (cat === 'All' || i.category === cat) && (!q || i.name.toLowerCase().includes(q)));
+  if (!list.length) { $('menuContainer').innerHTML = `<div class="empty">${menu.length ? 'No items match.' : 'Loading menu…'}</div>`; return; }
+  const inCart = {}; cart.forEach(c => inCart[c.id] = (inCart[c.id] || 0) + c.qty);
+  const cats = [...new Set(list.map(i => i.category))];
+  $('menuContainer').innerHTML = cats.map(c => `<div class="sec">${esc(c)}</div><div class="grid">` +
+    list.filter(i => i.category === c).map(i => {
+      const out = i.available === false;
+      return `<div class="item${out ? ' out' : ''}" data-id="${esc(i.id)}">
+      ${inCart[i.id] ? `<span class="b">${inCart[i.id]}</span>` : ''}${out ? '<span class="so">SOLD OUT</span>' : ''}
+      <div class="ph">${okPhoto(i.photo) ? `<img loading="lazy" alt="" src="${esc(i.photo)}">` : iconFor(i.name)}</div><div class="n">${esc(i.name)}</div><div class="p">Rs ${Number(i.price)}</div></div>`;
+    }).join('') + `</div>`).join('');
+}
+
+/* ---------- Money ---------- */
+function calc() {
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const dv = Math.max(0, Number($('disc').value) || 0);
+  const disc = Math.min(sub, discMode === 'pct' ? Math.round(sub * Math.min(dv, 100) / 100) : Math.round(dv));
+  const after = sub - disc;
+  const svc = Math.round(after * (Number(settings.service) || 0) / 100);
+  const vat = Math.round((after + svc) * (Number(settings.vat) || 0) / 100);
+  return { sub, disc, svc, vat, total: after + svc + vat };
+}
+
+/* ---------- Cart ---------- */
+function renderCart(sync = true) {
+  const d = $('drawer');
+  save('cart', { table: curTable, cart });
+  if (sync) syncOpen();
+  if (!cart.length) {
+    $('cartItems').innerHTML = '<div class="empty">Tap items to add them to the order</div>';
+    $('cnt').textContent = `Table ${curTable} · 0 items`; totals();
+    if (!wide.matches) { d.style.display = 'none'; setOpen(false); }
+    renderMenu(); return;
+  }
+  d.style.display = 'block';
+  $('cartItems').innerHTML = cart.map((i, x) => {
+    const sent = i.sent || 0;
+    const ks = sent ? (sent >= i.qty ? `<small class="ks">✓ in kitchen${sent > i.qty ? ` (${sent - i.qty} to cancel)` : ''}</small>` : `<small class="ks pend">${sent} in kitchen · ${i.qty - sent} new</small>`) : '';
+    return `<div class="row"><span class="nm" data-note="${x}">${esc(i.name)}${i.note ? `<small class="inote">✎ ${esc(i.note)}</small>` : '<small class="inote add">+ add note</small>'}${ks}</span>
+    <span class="qty"><button data-a="-" data-x="${x}">−</button><b>${i.qty}</b><button data-a="+" data-x="${x}">+</button></span>
+    <span class="amt">Rs ${i.price * i.qty}</span></div>`;
+  }).join('');
+  $('cnt').textContent = `Table ${curTable} · ${cart.reduce((s, i) => s + i.qty, 0)} items`;
+  totals();
+  renderMenu();
+}
+
+function totals() {
+  const c = calc(), t = c.total;
+  $('barTotal').textContent = t; $('grand').textContent = t; $('sub').textContent = c.sub;
+  $('discRow').style.display = c.disc ? 'flex' : 'none'; $('discV').textContent = c.disc;
+  $('svcRow').style.display = c.svc ? 'flex' : 'none'; $('svcV').textContent = c.svc; $('svcL').textContent = `Service ${Number(settings.service) || 0}%`;
+  $('vatRow').style.display = c.vat ? 'flex' : 'none'; $('vatV').textContent = c.vat; $('vatL').textContent = `VAT ${Number(settings.vat) || 0}%`;
+  const cash = method === 'Cash';
+  $('cashRow').style.display = cash ? 'flex' : 'none';
+  const qc = [...new Set([t, Math.ceil(t / 100) * 100, Math.ceil(t / 500) * 500, Math.ceil(t / 1000) * 1000])].filter(v => v > 0).slice(0, 4);
+  $('quick').style.display = cash && t > 0 ? 'flex' : 'none';
+  $('quick').innerHTML = qc.map(v => `<button data-v="${v}">${v === t ? 'Exact' : v}</button>`).join('');
+  const rv = Number($('recv').value) || 0;
+  $('chgRow').style.display = cash && rv ? 'flex' : 'none';
+  $('chg').textContent = Math.max(0, rv - t);
+  const pending = cart.reduce((s, i) => s + Math.abs(i.qty - (i.sent || 0)), 0);
+  $('kotBtn').textContent = pending ? `🍳 KOT (${pending})` : '🍳 KOT';
+  $('kotBtn').disabled = !pending;
+  $('goBtn').disabled = busy || !cart.length;
+}
+
+/* ---------- Open tables (shared across all terminals) ---------- */
+function syncOpen() { clearTimeout(syncT); syncT = setTimeout(pushOpen, 350); }
+function flushSync() { if (syncT) { clearTimeout(syncT); pushOpen(); } }
+function pushOpen() {
+  syncT = null;
+  if (!me.uid) return;
+  const r = ref(db, 'open_orders/' + tkey(curTable));
+  lastLocalWrite = Date.now();
+  if (!cart.length) { set(r, null).catch(() => {}); return; }
+  set(r, {
+    table: curTable, type: otype, note: $('note').value.trim(), total: calc().total, by: me.name || '', device: DEVICE, updatedAt: Date.now(),
+    items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, sent: i.sent || 0, note: i.note || '' }))
+  }).catch(e => toast('Could not save table: ' + e.message, true));
+}
+function adopt(o) {
+  cart = arr(o && o.items).map(i => ({ id: i.id, name: i.name, price: Number(i.price), qty: Number(i.qty), sent: Number(i.sent) || 0, note: i.note || '' }));
+  $('note').value = (o && o.note) || '';
+  setType((o && o.type) || 'Dine-in', false);
+}
+function loadTable(t) {
+  t = String(t || '').trim().slice(0, 12) || '-';
+  if (t === curTable) { $('tableNum').value = t; return; }
+  flushSync();
+  curTable = t; $('tableNum').value = t; save('table', t);
+  $('disc').value = ''; $('recv').value = '';
+  adopt(openOrders[tkey(t)]);
+  renderCart(false);
+  if (cart.length) toast(`Table ${t} opened`);
+}
+function startOpenOrders() {
+  onValue(ref(db, 'open_orders'), s => {
+    const all = s.val() || {}, k = tkey(curTable), o = all[k];
+    if (!syncT) {
+      if (o && (firstOpen || (o.device !== DEVICE && (o.updatedAt || 0) > lastLocalWrite))) { adopt(o); renderCart(false); }
+      else if (!o && firstOpen && cart.length) syncOpen();
+      else if (!o && prevOpen[k] && cart.length && Date.now() - lastLocalWrite > 1500) {
+        cart = []; $('note').value = ''; renderCart(false); toast(`Table ${curTable} was closed on another terminal`);
+      }
+    }
+    firstOpen = false; prevOpen = openOrders = all;
+    const n = Object.keys(all).length;
+    $('tblCount').style.display = n ? 'flex' : 'none'; $('tblCount').textContent = n;
+    if (panelKind === 'tables') showTables();
+  }, e => toast('Open tables unavailable: ' + e.message, true));
+}
+
+/* ---------- Events ---------- */
+$('menuContainer').addEventListener('click', e => {
+  const el = e.target.closest('.item'); if (!el) return;
+  const m = menu.find(i => i.id === el.dataset.id); if (!m) return;
+  if (m.available === false) return toast(`${m.name} is sold out`, true);
+  const hit = cart.find(c => c.id === m.id);
+  hit ? hit.qty++ : cart.push({ id: m.id, name: m.name, price: Number(m.price), qty: 1, sent: 0, note: '' });
+  if (navigator.vibrate) navigator.vibrate(15);
+  renderCart();
+});
+$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; cat = c.dataset.c; renderChips(); renderMenu(); });
+$('search').addEventListener('input', e => { query = e.target.value; renderMenu(); });
+$('search').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = query.trim().toLowerCase(); if (!q) return;
+  const hits = menu.filter(i => i.available !== false && i.name.toLowerCase().includes(q));
+  if (hits.length === 1) { document.querySelector(`.item[data-id="${CSS.escape(hits[0].id)}"]`)?.click(); e.target.value = ''; query = ''; renderMenu(); }
+});
+const wide = matchMedia('(min-width:1000px)');
+function setOpen(v) {
+  $('drawer').classList.toggle('open', v);
+  const sheet = v && !wide.matches;
+  $('backdrop').style.display = sheet ? 'block' : 'none';
+  document.body.classList.toggle('lock', sheet);
+}
+$('bar').addEventListener('click', () => setOpen(!$('drawer').classList.contains('open')));
+$('backdrop').addEventListener('click', () => setOpen(false));
+wide.addEventListener('change', () => { setOpen(false); renderCart(false); });
+const setNav = () => document.documentElement.style.setProperty('--navh', document.querySelector('nav').offsetHeight + 'px');
+setNav(); addEventListener('resize', setNav);
+
+$('cartItems').addEventListener('click', e => {
+  const nm = e.target.closest('[data-note]');
+  if (nm) {
+    const i = cart[+nm.dataset.note]; if (!i) return;
+    const v = prompt(`Note for ${i.name}`, i.note || '');
+    if (v !== null) { i.note = v.trim().slice(0, 60); renderCart(); }
+    return;
+  }
+  const b = e.target.closest('button'); if (!b) return;
+  const x = +b.dataset.x, i = cart[x]; if (!i) return;
+  if (b.dataset.a === '+') i.qty++;
+  else {
+    if (i.qty === 1 && (i.sent || 0) > 0 && !confirm(`${i.name} was already sent to the kitchen. Remove it?`)) return;
+    i.qty--;
+  }
+  if (i.qty <= 0) cart.splice(x, 1);
+  renderCart();
+});
+function setType(t, sync = true) {
+  otype = t;
+  [...$('otype').children].forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  if (sync) renderCart();
+}
+$('otype').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); });
+$('pay').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  method = b.dataset.m;
+  [...$('pay').children].forEach(x => x.classList.toggle('on', x === b));
+  totals();
+});
+$('dmode').addEventListener('click', () => { discMode = discMode === 'rs' ? 'pct' : 'rs'; $('dmode').textContent = discMode === 'rs' ? 'Rs' : '%'; totals(); });
+$('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('recv').value = b.dataset.v; totals(); });
+$('disc').addEventListener('input', totals);
+$('recv').addEventListener('input', totals);
+$('note').addEventListener('input', () => cart.length && syncOpen());
+$('tableNum').addEventListener('change', e => loadTable(e.target.value));
+$('tableNum').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('clrBtn').addEventListener('click', () => {
+  if (!cart.length) return;
+  const sent = cart.some(i => i.sent);
+  if (confirm(sent ? `Clear table ${curTable}? Some items were already sent to the kitchen.` : `Clear table ${curTable}?`)) resetOrder();
+});
+$('goBtn').addEventListener('click', processOrder);
+$('kotBtn').addEventListener('click', sendKOT);
+
+function resetOrder() {
+  cart = []; $('note').value = ''; $('disc').value = ''; $('recv').value = '';
+  method = 'Cash'; [...$('pay').children].forEach((x, i) => x.classList.toggle('on', i === 0));
+  setType('Dine-in', false);
+  renderCart();
+}
+
+/* ---------- Printing ---------- */
+const W = 32, HR = '-'.repeat(W);
+const line = (l, r) => { r = String(r); l = String(l).slice(0, Math.max(1, W - r.length - 1)); return l + ' '.repeat(Math.max(1, W - l.length - r.length)) + r; };
+const center = s => { s = String(s).slice(0, W); return ' '.repeat(Math.floor((W - s.length) / 2)) + s; };
+function printText(r) { $('receipt').textContent = r; window.print(); }
+
+function buildReceipt(o, reprint) {
+  let r = center(settings.name || 'SUSARA CAFFE') + '\n';
+  if (settings.address) r += center(settings.address) + '\n';
+  if (settings.phone) r += center('Ph: ' + settings.phone) + '\n';
+  if (settings.pan) r += center('PAN/VAT: ' + settings.pan) + '\n';
+  if (reprint) r += center('** COPY / REPRINT **') + '\n';
+  r += HR + '\n' + line('Table: ' + o.table, o.orderNo ? 'Order #' + o.orderNo : '') + '\n';
+  r += line(o.type || 'Dine-in', o.staffName ? 'By: ' + o.staffName : '') + '\n';
+  r += `${o.dateStr}  ${o.timeStr}\n${HR}\n`;
+  arr(o.items).forEach(i => { r += line(`${i.qty} x ${i.name}`, i.price * i.qty) + '\n'; if (i.note) r += '   - ' + String(i.note).slice(0, W - 5) + '\n'; });
+  r += HR + '\n';
+  if (o.discount || o.service || o.vat) r += line('Subtotal', o.subtotal) + '\n';
+  if (o.discount) r += line('Discount', '-' + o.discount) + '\n';
+  if (o.service) r += line(`Service ${o.serviceRate || ''}%`, o.service) + '\n';
+  if (o.vat) r += line(`VAT ${o.vatRate || ''}%`, o.vat) + '\n';
+  r += line('TOTAL Rs', o.totalAmount) + '\n' + line('Paid by', o.payment) + '\n';
+  if (o.payment === 'Cash' && o.change > 0) r += line('Received', o.received) + '\n' + line('Change', o.change) + '\n';
+  if (o.note) r += `${HR}\nNote: ${o.note}\n`;
+  r += `${HR}\n` + center(settings.footer || 'Thank You! Visit Again') + '\n\n\n';
+  return r;
+}
+
+function sendKOT() {
+  const lines = cart.map(i => ({ ...i, d: i.qty - (i.sent || 0) })).filter(i => i.d !== 0);
+  if (!lines.length) return toast('Nothing new for the kitchen');
+  const now = new Date();
+  let r = center('*** KITCHEN ORDER ***') + '\n' + HR + '\n';
+  r += line('TABLE ' + curTable, otype.toUpperCase()) + '\n' + line(now.toLocaleTimeString(), me.name || '') + '\n' + HR + '\n';
+  lines.filter(i => i.d > 0).forEach(i => { r += `${i.d} x ${i.name}\n`; if (i.note) r += `   >> ${i.note}\n`; });
+  const cx = lines.filter(i => i.d < 0);
+  if (cx.length) { r += HR + '\n' + 'CANCEL:\n'; cx.forEach(i => { r += `${-i.d} x ${i.name}\n`; }); }
+  const note = $('note').value.trim();
+  if (note) r += `${HR}\nNOTE: ${note}\n`;
+  r += '\n\n\n';
+  cart.forEach(i => i.sent = i.qty);
+  renderCart();
+  printText(r);
+  toast(`KOT sent for table ${curTable}`);
+}
+
+/* ---------- Checkout ---------- */
+async function nextOrderNo(dateStr) {
+  try {
+    const r = await Promise.race([
+      runTransaction(ref(db, 'counters/' + dateStr), v => (v || 0) + 1),
+      new Promise((_, rej) => setTimeout(rej, 2500))
+    ]);
+    return r.snapshot.val();
+  } catch { return null; }
+}
+
+async function processOrder() {
+  if (!cart.length || busy) return;
+  const c = calc(), t = c.total;
+  const rv = Number($('recv').value) || 0;
+  if (method === 'Cash' && rv && rv < t) return toast('Cash received is less than total', true);
+  const unsent = cart.some(i => (i.sent || 0) < i.qty);
+  if (unsent && otype === 'Dine-in' && !confirm('Some items have not been sent to the kitchen (KOT). Take payment anyway?')) return;
+  busy = true; totals();
+  try {
+    clearTimeout(syncT); syncT = null;
+    const now = new Date(), dateStr = localDate(now), monthStr = dateStr.slice(0, 7);
+    const table = curTable || '-';
+    const note = $('note').value.trim();
+    const no = await nextOrderNo(dateStr);
+    const items = cart.map(({ id, name, price, qty, note }) => ({ id, name, price, qty, note: note || '' }));
+    const payload = {
+      orderNo: no, table, type: otype, items, subtotal: c.sub, discount: c.disc,
+      service: c.svc, serviceRate: Number(settings.service) || 0, vat: c.vat, vatRate: Number(settings.vat) || 0, totalAmount: t,
+      payment: method, received: method === 'Cash' ? (rv || t) : t, change: method === 'Cash' && rv ? rv - t : 0, note,
+      staffUid: me.uid, staffName: me.name || '', status: 'paid', device: DEVICE,
+      timestamp: serverTimestamp(), dateStr, monthStr, timeStr: now.toLocaleTimeString()
+    };
+    // One atomic write: order + daily & monthly report totals + per-item sales + close the table
+    const key = push(ref(db, 'orders')).key;
+    const up = { ['orders/' + key]: payload, ['open_orders/' + tkey(table)]: null };
+    for (const p of ['daily/' + dateStr, 'monthly/' + monthStr]) {
+      const b = 'reports/' + p;
+      up[b + '/sales'] = increment(t); up[b + '/orders'] = increment(1); up[b + '/discount'] = increment(c.disc);
+      up[b + '/service'] = increment(c.svc); up[b + '/vat'] = increment(c.vat);
+      up[b + '/' + (method === 'Cash' ? 'cash' : 'digital')] = increment(t);
+      cart.forEach(i => {
+        up[`${b}/items/${i.id}/name`] = i.name;
+        up[`${b}/items/${i.id}/qty`] = increment(i.qty);
+        up[`${b}/items/${i.id}/revenue`] = increment(i.price * i.qty);
+      });
+    }
+    lastLocalWrite = Date.now();
+    update(ref(db), up).catch(err => toast('Save failed: ' + err.message, true));
+    busy = false;
+    printText(buildReceipt(payload));
+    resetOrder();
+    setOpen(false);
+    toast(no ? `Order #${no} recorded` : 'Order recorded');
+  } finally { busy = false; totals(); }
+}
+
+/* ---------- Panels: tables & today's orders ---------- */
+function openPanel(kind, title, html) {
+  panelKind = kind; $('pTitle').textContent = title; $('pBody').innerHTML = html; $('panelWrap').classList.add('on');
+}
+function closePanel() { panelKind = ''; $('panelWrap').classList.remove('on'); }
+$('pClose').addEventListener('click', closePanel);
+$('panelWrap').addEventListener('click', e => { if (e.target === $('panelWrap')) closePanel(); });
+
+function showTables() {
+  const list = Object.values(openOrders).sort((a, b) => String(a.table).localeCompare(String(b.table), undefined, { numeric: true }));
+  const cur = tkey(curTable);
+  const html = (list.length ? `<div class="tgrid">${list.map(o => {
+    const items = arr(o.items), n = items.reduce((s, i) => s + Number(i.qty || 0), 0);
+    const pend = items.some(i => (i.sent || 0) !== i.qty);
+    return `<button class="tcard ${tkey(o.table) === cur ? 'cur' : ''}" data-t="${esc(o.table)}"><b>${esc(o.table)}</b>
+      <span>${n} items · Rs ${Number(o.total) || 0}</span>
+      <small>${esc(o.type || 'Dine-in')} · ${ago(o.updatedAt)}${o.by ? ' · ' + esc(o.by) : ''}</small>
+      ${pend ? '<small class="pend">● kitchen pending</small>' : ''}</button>`;
+  }).join('')}</div>` : '<div class="empty" style="padding:24px">No open tables right now.</div>') +
+    `<div class="newt"><input id="newT" placeholder="Table / token / customer name" maxlength="12"><button class="sbtn pri" id="newTBtn">Open</button></div>`;
+  openPanel('tables', `🪑 Open Tables (${list.length})`, html);
+}
+async function showRecent() {
+  openPanel('recent', "🧾 Today's Orders", '<div class="empty">Loading…</div>');
+  try {
+    const s = await get(fq(ref(db, 'orders'), orderByChild('dateStr'), equalTo(localDate(new Date())), limitToLast(50)));
+    recentCache = Object.entries(s.val() || {}).map(([id, o]) => ({ id, ...o })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    if (panelKind !== 'recent') return;
+    $('pBody').innerHTML = recentCache.length ? recentCache.map(o => `<div class="orow ${o.status === 'void' ? 'void' : ''}">
+      <div class="oinfo"><b>#${esc(o.orderNo || '-')}</b> · ${esc(o.timeStr || '')} · Table ${esc(o.table)}${o.status === 'void' ? '<span class="vtag">VOID</span>' : ''}<br>
+      <small>${esc(o.payment)} · ${esc(o.type || 'Dine-in')}${o.staffName ? ' · ' + esc(o.staffName) : ''}</small></div>
+      <div style="text-align:right;white-space:nowrap"><b>Rs ${Number(o.totalAmount) || 0}</b><br><button class="sbtn" data-rp="${esc(o.id)}">Reprint</button></div></div>`).join('')
+      : '<div class="empty" style="padding:24px">No orders yet today.</div>';
+  } catch (e) { $('pBody').innerHTML = `<div class="empty">Could not load orders: ${esc(e.message)}</div>`; }
+}
+$('pBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { loadTable(t.dataset.t); closePanel(); if (cart.length && !wide.matches) setOpen(true); return; }
+  if (e.target.id === 'newTBtn') { const v = $('newT').value.trim(); if (v) { loadTable(v); closePanel(); } return; }
+  const rp = e.target.closest('[data-rp]');
+  if (rp) { const o = recentCache.find(x => x.id === rp.dataset.rp); if (o) printText(buildReceipt(o, true)); }
+});
+$('pBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'newT') $('newTBtn').click(); });
+$('tablesBtn').addEventListener('click', showTables);
+$('recentBtn').addEventListener('click', showRecent);
+
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('authed')) return;
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  if (e.key === 'Escape') { if (panelKind) closePanel(); else if (query) { $('search').value = ''; query = ''; renderMenu(); } else setOpen(false); }
+  else if (e.key === '/' && !typing) { e.preventDefault(); $('search').focus(); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); processOrder(); }
+});
+
+/* ---------- Stats, settings, auth ---------- */
+const wipe = () => { try { localStorage.removeItem('menuCache'); localStorage.removeItem('cart'); } catch {} };
+
+function showForm(msg) {
+  $('login').style.display = 'flex'; $('lload').style.display = 'none'; $('lform').style.display = 'block';
+  if (msg) $('lerr').textContent = msg;
+}
+let started = false, statsUnsub = [], statsDate = '';
+const stats = { sales: 0, orders: 0, cash: 0, digital: 0 };
+function renderStats() {
+  $('stSales').textContent = stats.sales; $('stOrders').textContent = stats.orders;
+  $('stCash').textContent = stats.cash; $('stDig').textContent = stats.digital;
+}
+function watchToday() {
+  const d = localDate(new Date());
+  if (d === statsDate) return;
+  statsUnsub.forEach(f => f()); statsDate = d;
+  Object.keys(stats).forEach(k => stats[k] = 0);
+  statsUnsub = Object.keys(stats).map(k =>
+    onValue(ref(db, `reports/daily/${d}/${k}`), s => { stats[k] = Number(s.val()) || 0; renderStats(); }, () => {}));
+  renderStats();
+}
+setInterval(() => { if (started) watchToday(); }, 60000);
+setInterval(() => { if (panelKind === 'tables') showTables(); }, 60000);
+
+function applySettings() { $('bname').textContent = settings.name || 'SUSARA CAFFE'; document.title = (settings.name || 'Susara') + ' POS'; totals(); }
+applySettings();
+
+onAuthStateChanged(auth, async u => {
+  if (!u) { document.body.classList.remove('authed'); showForm(); return; }
+  let ok = false, isAdmin = false, staff = null;
+  try {
+    staff = (await get(ref(db, 'staff/' + u.uid))).val();
+    ok = staff?.active === true;
+    if (!ok) { isAdmin = (await get(ref(db, 'admins/' + u.uid))).val() === true; ok = isAdmin; }
+  } catch {}
+  if (!ok) { wipe(); showForm('This account is deactivated or not registered. Contact admin.'); signOut(auth); return; }
+  me = { uid: u.uid, name: staff?.name || (isAdmin ? 'Admin' : (u.email || '').split('@')[0]) };
+  $('login').style.display = 'none'; document.body.classList.add('authed'); setNav();
+  if (!started) {
+    started = true;
+    menu = load('menuCache', []);
+    const lc = load('cart', null);
+    curTable = load('table', '1'); $('tableNum').value = curTable;
+    cart = lc && lc.table === curTable && Array.isArray(lc.cart) ? lc.cart : [];
+    render(); startMenu(); watchToday(); startOpenOrders();
+    onValue(ref(db, 'settings'), s => { settings = { ...DEF_SET, ...(s.val() || {}) }; save('settingsCache', settings); applySettings(); }, () => {});
+    // lock the terminal immediately if admin deactivates this user mid-shift
+    if (!isAdmin) onValue(ref(db, 'staff/' + u.uid + '/active'), s => { if (s.val() === false) { wipe(); signOut(auth).then(() => location.reload()); } });
+  }
+});
+$('lform').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('lerr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('lemail').value.trim(), $('lpass').value); }
+  catch { $('lerr').textContent = 'Login failed. Check email and password.'; }
+});
+$('logout').addEventListener('click', () => { if (confirm('Log out of this terminal? Open tables stay saved.')) { flushSync(); wipe(); signOut(auth).then(() => location.reload()); } });
+</script>
+</body>
+</html>

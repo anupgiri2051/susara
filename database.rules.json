@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "staff": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "settings": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    },
+    "menu": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    },
+    "open_orders": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".write": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)"
+    },
+    "counters": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".write": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)"
+    },
+    "reports": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".write": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)"
+    },
+    "orders": {
+      ".read": "auth != null && (root.child('staff/' + auth.uid + '/active').val() === true || root.child('admins/' + auth.uid).val() === true)",
+      ".indexOn": ["dateStr"],
+      "$id": {
+        ".write": "auth != null && (root.child('admins/' + auth.uid).val() === true || (!data.exists() && root.child('staff/' + auth.uid + '/active').val() === true))"
+      }
+    },
+
+    "cash_register": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    },
+    "expenses": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    }
+  }
+}
