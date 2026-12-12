@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1b14">
+<title>Susara Caffe POS</title>
+<style>
+:root{
+ --esp:#2a1b14;--esp2:#3b281e;--esp3:#4d3528;--cream:#f6efe5;--paper:#fffdf9;--line:#eadfce;--ink:#2a1b14;--mut:#8a7464;
+ --car:#c8742c;--car2:#e08a3c;--carL:#fbeedd;--ok:#2f9e6e;--okL:#ddf3e8;--bad:#d64545;--badL:#fbe4e4;--blue:#3d7fd6;--blueL:#e3eefb;
+ --r:14px;--sh:0 1px 2px rgba(42,27,20,.06),0 4px 14px rgba(42,27,20,.06);
+ --safeB:env(safe-area-inset-bottom);--safeT:env(safe-area-inset-top)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--cream);color:var(--ink);-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select{user-select:text}
+.hidden{display:none!important}
+.muted{color:var(--mut)}
+.screen{min-height:100vh;min-height:100dvh}
+.center{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center}
+
+/* buttons & inputs */
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--car);color:#fff;white-space:nowrap;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;pointer-events:none}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.blue{background:var(--blue)}.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.dark{background:var(--esp2)}.btn.sm{padding:6px 11px;font-size:.84rem;border-radius:8px}
+.inp{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;font-size:.95rem}
+.inp:focus{border-color:var(--car)}
+.ff{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.ff label{font-size:.78rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(214,69,69,.2)}
+.dot.on{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.tag{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:20px;background:var(--cream);color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.tag.ok{background:var(--okL);color:var(--ok)}.tag.bad{background:var(--badL);color:var(--bad)}.tag.car{background:var(--carL);color:var(--car)}.tag.blue{background:var(--blueL);color:var(--blue)}
+
+/* ============ SETUP / LOGIN ============ */
+.darkbg{background:radial-gradient(1200px 600px at 20% -10%,#4d3528 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#5a3a22 0%,transparent 55%),var(--esp);color:var(--cream)}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:440px;text-align:left}
+.logo{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,var(--car2),var(--car));display:flex;align-items:center;justify-content:center;font-size:2.1rem;box-shadow:0 10px 30px rgba(200,116,44,.4)}
+#login{display:flex;flex-direction:column;align-items:center;padding:calc(40px + var(--safeT)) 20px 30px;gap:26px}
+.lg-brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.lg-brand h1{margin:6px 0 0;font-size:1.6rem;letter-spacing:.5px}
+.lg-brand p{margin:0;color:#cbb7a4;font-size:.95rem}
+.lg-users{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;width:100%;max-width:720px}
+.utile{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:18px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--cream);transition:.15s}
+.utile:hover{background:rgba(255,255,255,.11);border-color:var(--car)}
+.utile b{font-size:1rem}.utile small{color:#bba591;font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;color:#fff;flex:none}
+.av.sm{width:34px;height:34px;font-size:.85rem}
+.pinbox{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pin-who{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:1.1rem}
+.dots{display:flex;gap:16px;height:20px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #cbb7a4;transition:.12s}
+.dots i.f{background:var(--car2);border-color:var(--car2);transform:scale(1.1)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,78px);gap:14px}
+.pad button{height:78px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--cream);font-size:1.7rem;font-weight:600;transition:.1s}
+.pad button:active{background:var(--car);transform:scale(.94)}
+.pad button.t{background:transparent;font-size:1.1rem;color:#cbb7a4}
+.pin-err{min-height:1.3em;color:#fca5a5;font-weight:600;font-size:.9rem}
+.lg-clock{font-variant-numeric:tabular-nums}
+
+/* ============ TOP BAR ============ */
+.top{background:var(--esp);color:var(--cream);display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safeT)) 14px 10px;position:sticky;top:0;z-index:60}
+.top .brand{display:flex;align-items:center;gap:10px;font-weight:800;min-width:0}
+.top .brand .lg{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--car2),var(--car));display:flex;align-items:center;justify-content:center;flex:none}
+.top .brand span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.tbtn{position:relative;border:0;background:rgba(255,255,255,.09);color:var(--cream);border-radius:10px;padding:9px 12px;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.16)}
+.tbtn.pri{background:var(--car)}
+.tbtn .bd{position:absolute;top:-6px;right:-6px;background:var(--car2);color:#fff;min-width:19px;height:19px;border-radius:10px;font-size:.7rem;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem}
+
+/* ============ COUNTER ============ */
+#counter{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.cwrap{flex:1;display:grid;grid-template-columns:190px 1fr 400px;min-height:0}
+.cats{background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:12px 10px}
+.cats button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;font-weight:700;color:var(--mut);margin-bottom:3px;font-size:.92rem}
+.cats button small{font-weight:600;font-size:.75rem;opacity:.7}
+.cats button:hover{background:var(--cream)}
+.cats button.on{background:var(--esp);color:var(--cream)}
+.mcol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mtools{padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px}
+.search{position:relative}.search input{padding-left:38px}.search::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.6}
+.chips{display:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;font-weight:700;font-size:.85rem;color:var(--mut)}
+.chips button.on{background:var(--esp);border-color:var(--esp);color:var(--cream)}
+.mgrid{flex:1;overflow-y:auto;padding:6px 14px 20px}
+.msec{margin:14px 2px 8px;font-size:.75rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.it{position:relative;background:var(--paper);border:1.5px solid transparent;border-radius:var(--r);padding:8px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px;transition:transform .1s,border-color .15s;touch-action:manipulation;user-select:none}
+.it:hover{border-color:var(--carL)}
+.it:active{transform:scale(.96);border-color:var(--car)}
+.it .ph{height:96px;border-radius:10px;background:var(--carL);display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
+.it .ph img{width:100%;height:100%;object-fit:cover}
+.it .nm{font-weight:700;font-size:.92rem;line-height:1.25;padding:0 2px}
+.it .pr{font-weight:800;color:var(--car);padding:0 2px 2px;margin-top:auto}
+.it .q{position:absolute;top:-7px;right:-7px;background:var(--car);color:#fff;min-width:26px;height:26px;border-radius:13px;font-size:.82rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:0 3px 8px rgba(200,116,44,.45);z-index:2}
+.it.out{opacity:.45;filter:grayscale(.7)}
+.it .so{position:absolute;top:14px;left:14px;background:var(--bad);color:#fff;font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:6px;z-index:2}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+
+.order{background:var(--esp);color:var(--cream);display:flex;flex-direction:column;min-height:0}
+.obar{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.obar .ot{flex:1;min-width:0}.obar b{display:block;font-size:1.05rem}.obar small{color:#bba591;font-size:.8rem}
+.obar .ototal{font-size:1.3rem;font-weight:800;color:var(--car2)}
+.ochev{display:none;background:var(--car);color:#fff;border-radius:20px;padding:7px 14px;font-weight:800;font-size:.82rem}
+.obody{flex:1;display:flex;flex-direction:column;min-height:0}
+.seg{display:flex;gap:6px;padding:12px 16px 4px}
+.seg button{flex:1;border:1.5px solid rgba(255,255,255,.12);background:transparent;color:#d9c8b7;border-radius:10px;padding:9px 4px;font-weight:700;font-size:.83rem}
+.seg button.on{background:rgba(224,138,60,.18);border-color:var(--car2);color:#fff}
+.lines{flex:1;overflow-y:auto;padding:4px 16px;min-height:80px}
+.ln{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.ln .lnm{flex:1;min-width:0;cursor:pointer}
+.ln .lnm b{display:block;font-size:.92rem;font-weight:700}
+.ln .lnm small{display:block;font-size:.74rem;margin-top:2px}
+.ln .nt{color:var(--car2)}.ln .nt.add{color:#8a7464}.ln .ks{color:#6ee7b7}.ln .ks.p{color:#93c5fd}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:9px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.15rem;font-weight:800}
+.qty button:active{background:var(--car)}
+.qty b{min-width:22px;text-align:center}
+.ln .am{min-width:64px;text-align:right;font-weight:700}
+.ofoot{padding:10px 16px calc(12px + var(--safeB));border-top:1px solid rgba(255,255,255,.08);background:var(--esp2)}
+.frow{display:flex;gap:8px;margin-bottom:8px}
+.frow .inp{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#fff;padding:10px 12px}
+.frow .inp::placeholder{color:#a38f7f}
+.frow .inp:focus{border-color:var(--car2)}
+#dmode{width:56px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-weight:800}
+.paym{display:flex;gap:6px;margin-bottom:8px}
+.paym button{flex:1;border:1.5px solid rgba(255,255,255,.12);background:transparent;color:#d9c8b7;border-radius:10px;padding:10px 4px;font-weight:700;font-size:.85rem}
+.paym button.on{background:rgba(224,138,60,.18);border-color:var(--car2);color:#fff}
+.quick{display:flex;gap:6px;margin-bottom:8px}
+.quick button{flex:1;border:1px dashed rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:9px;padding:7px 2px;font-weight:700;font-size:.85rem}
+.tots{font-size:.88rem;color:#d9c8b7}
+.tots div{display:flex;justify-content:space-between;padding:2px 0}
+.tots .g{font-size:1.4rem;font-weight:800;color:#fff;padding-top:6px}
+.tots .c{color:#6ee7b7;font-weight:700}
+.oacts{display:flex;gap:8px;margin-top:10px}
+.oacts .btn{padding:14px 8px;font-size:1rem;border-radius:12px}
+#kotBtn{flex:1.1;background:var(--blue)}#payBtn{flex:2;background:var(--ok)}#clrBtn{width:54px;flex:none;background:rgba(255,255,255,.1)}
+#sheetBg{position:fixed;inset:0;background:rgba(42,27,20,.55);z-index:70;display:none}
+
+/* ============ ADMIN ============ */
+#admin{min-height:100vh;min-height:100dvh}
+.awrap{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+.side{background:var(--paper);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.side button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;font-weight:700;color:var(--mut);font-size:.93rem;white-space:nowrap}
+.side button:hover{background:var(--cream)}.side button.on{background:var(--esp);color:var(--cream)}
+.acontent{padding:22px;min-width:0;max-width:1200px;width:100%}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ah h2{margin:0;font-size:1.4rem}
+.panel{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:16px;overflow-x:auto}
+.panel h3{margin:0 0 12px;font-size:1.05rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--car)}
+.kpi.ok::after{background:var(--ok)}.kpi.blue::after{background:var(--blue)}.kpi.bad::after{background:var(--bad)}.kpi.dark{background:var(--esp);color:var(--cream)}.kpi.dark small{color:#bba591}.kpi.dark b{color:var(--car2)}
+.kpi small{display:block;color:var(--mut);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.kpi b{display:block;font-size:1.4rem;margin-top:3px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sg{display:inline-flex;background:var(--cream);border-radius:10px;padding:3px}
+.sg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-weight:700;color:var(--mut)}
+.sg button.on{background:#fff;color:var(--car);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:.88rem;vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:800}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.void td{color:#b9a798;text-decoration:line-through}tr.void td:last-child{text-decoration:none}
+.bars{display:flex;align-items:flex-end;gap:4px;height:190px;padding-top:16px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bcol .bar{width:100%;max-width:40px;background:linear-gradient(180deg,var(--car2),var(--car));border-radius:6px 6px 2px 2px;min-height:2px}
+.bcol .bar.z{background:var(--line)}
+.blbl{font-size:.64rem;color:var(--mut);margin-top:5px;white-space:nowrap}
+.bval{font-size:.62rem;color:var(--mut);white-space:nowrap;margin-bottom:2px}
+.split{margin-bottom:14px}.split .lb{font-size:.8rem;font-weight:700;margin-bottom:5px}
+.stack{display:flex;height:20px;border-radius:6px;overflow:hidden;background:var(--cream)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.75rem;margin-top:5px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.sw{position:relative;display:inline-block;width:44px;height:25px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#d8cabb;border-radius:13px;cursor:pointer;transition:.2s}
+.sw span::before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span::before{transform:translateX(19px)}
+.thumb{width:56px;height:44px;border-radius:8px;background:var(--carL);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.tinp{padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;width:100%;background:#fff}
+.lnk{font-size:.75rem;font-weight:700;color:var(--car);cursor:pointer;background:none;border:0;padding:0}
+.lnk.bad{color:var(--bad)}
+.olist .oi{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.olist .oi:last-child{border:0}
+.sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--cream);padding:14px;border-radius:12px;margin-bottom:14px}
+.sumbox small{display:block;color:var(--mut);font-size:.72rem;font-weight:700;text-transform:uppercase}.sumbox b{font-size:1.15rem}
+
+/* ============ MODAL / TOAST ============ */
+#modal{position:fixed;inset:0;background:rgba(42,27,20,.6);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:calc(60px + var(--safeT)) 12px 12px;backdrop-filter:blur(2px)}
+#modal.on{display:flex}
+.mbox{background:var(--paper);border-radius:18px;width:100%;max-width:620px;max-height:82vh;max-height:82dvh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);font-weight:800;font-size:1.05rem;z-index:1}
+.mh button{border:0;background:var(--cream);border-radius:10px;width:36px;height:36px;font-size:1rem}
+.mb{padding:14px 18px 18px}
+.tmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.tc{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:86px}
+.tc b{font-size:1.15rem}.tc small{color:var(--mut);font-size:.75rem}
+.tc.busy{background:var(--carL);border-color:var(--car2)}.tc.busy b{color:var(--car)}
+.tc.cur{outline:3px solid var(--esp);outline-offset:1px}
+.tc .pend{color:var(--blue);font-weight:800}
+#toast{position:fixed;top:calc(70px + var(--safeT));left:50%;transform:translateX(-50%);background:var(--esp);color:#fff;padding:11px 20px;border-radius:12px;z-index:400;display:none;font-weight:700;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.err{background:var(--bad)}
+#receipt{display:none}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1180px){
+ .cwrap{grid-template-columns:1fr 360px}
+ .cats{display:none}.chips{display:flex}
+}
+@media (max-width:820px){
+ .cwrap{grid-template-columns:1fr}
+ .mgrid{padding-bottom:calc(96px + var(--safeB))}
+ .order{position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3);max-height:92vh;max-height:92dvh}
+ .order .obody{display:none}
+ .order.open .obody{display:flex;overflow-y:auto}
+ .order.open .lines{flex:none;overflow:visible}
+ .order.empty{display:none}
+ .obar{cursor:pointer;padding-bottom:calc(14px + var(--safeB))}
+ .order.open .obar{padding-bottom:14px}
+ .ochev{display:block}
+ .ofoot{position:sticky;bottom:0}
+ .awrap{grid-template-columns:1fr}
+ .side{position:sticky;top:56px;height:auto;flex-direction:row;overflow-x:auto;z-index:50;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .acontent{padding:14px}
+ .two,.half{grid-template-columns:1fr}
+ .lbl{display:none}
+}
+@media (max-width:480px){
+ .items{grid-template-columns:repeat(2,1fr);gap:10px}
+ .it .ph{height:80px;font-size:2.2rem}
+ .mtools,.mgrid{padding-left:10px;padding-right:10px}
+ .top{padding-left:10px;padding-right:10px;gap:6px}
+ .tbtn{padding:8px 10px}
+ .top .brand span.nm{display:none}
+ .pad{grid-template-columns:repeat(3,70px)}.pad button{height:70px}
+}
+@media print{
+ @page{margin:0}
+ body{background:#fff}
+ body>*:not(#receipt){display:none!important}
+ #receipt{display:block!important;padding:2mm;font-family:"Courier New",monospace;font-size:11px;line-height:1.25;white-space:pre;color:#000}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ BOOT / ERRORS ============ -->
+<div id="boot" class="screen center darkbg"><div class="logo">☕</div><b>Starting…</b></div>
+<div id="fatal" class="screen center darkbg hidden">
+ <div class="card"><h2 style="margin-top:0">⚠️ One-time Firebase setup needed</h2><div id="fatalMsg" class="muted"></div>
+ <ol style="line-height:1.7;padding-left:20px">
+  <li>Open <b>console.firebase.google.com</b> → project <b>susara-pos</b>.</li>
+  <li><b>Authentication → Sign-in method → Anonymous → Enable</b> → Save.</li>
+  <li><b>Realtime Database → Rules</b>: paste the rules from <i>database.rules.json</i> → Publish.</li>
+  <li>Reload this page.</li>
+ </ol>
+ <button class="btn" onclick="location.reload()">Reload</button></div>
+</div>
+
+<!-- ============ FIRST-RUN SETUP ============ -->
+<div id="setup" class="screen center darkbg hidden">
+ <div class="logo">☕</div>
+ <div class="card">
+  <h2 style="margin:0 0 4px">Welcome! Let's set up your café</h2>
+  <p class="muted" style="margin:0 0 18px">You'll create the owner/admin login. You can add staff after this.</p>
+  <div class="ff"><label>Café name</label><input id="suCafe" class="inp" value="SUSARA CAFFE" maxlength="32"></div>
+  <div class="ff"><label>Your name (admin)</label><input id="suName" class="inp" placeholder="e.g. Owner" maxlength="24"></div>
+  <div class="grid2">
+   <div class="ff"><label>4-digit PIN</label><input id="suPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+   <div class="ff"><label>Repeat PIN</label><input id="suPin2" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  </div>
+  <label class="row" style="margin:4px 0 16px;font-size:.92rem"><input type="checkbox" id="suMenu" checked> Load the Susara Caffe starter menu (45 items)</label>
+  <button class="btn" style="width:100%;padding:14px" id="suBtn">Create admin &amp; start</button>
+  <div id="suErr" style="color:var(--bad);font-weight:600;margin-top:10px;font-size:.9rem"></div>
+ </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="screen darkbg hidden">
+ <div class="lg-brand"><div class="logo">☕</div><h1 id="lgName">SUSARA CAFFE</h1><p><span class="lg-clock" id="lgClock"></span> · <span class="dot" style="vertical-align:1px"></span></p></div>
+ <div id="lgPick" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px">
+  <p style="margin:0;color:#cbb7a4;font-weight:600">Who's working? Tap your name</p>
+  <div id="lgUsers" class="lg-users"></div>
+ </div>
+ <div id="lgPin" class="pinbox hidden">
+  <div class="pin-who" id="pinWho"></div>
+  <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pin-err" id="pinErr"></div>
+  <div class="pad" id="pad"></div>
+ </div>
+</div>
+
+<!-- ============ COUNTER ============ -->
+<div id="counter" class="hidden">
+ <header class="top">
+  <div class="brand"><div class="lg">☕</div><span class="nm cafeName">SUSARA CAFFE</span><span class="dot"></span></div>
+  <span class="sp"></span>
+  <button class="tbtn pri" id="tableBtn">🪑 <span id="tableLbl">Table 1</span> <span class="bd hidden" id="openCount">0</span></button>
+  <button class="tbtn" id="ordersBtn">🧾<span class="lbl"> Orders</span></button>
+  <button class="tbtn hidden" id="toAdmin">⚙️<span class="lbl"> Admin</span></button>
+  <button class="tbtn" id="lockC" title="Lock / switch user"><span class="av sm meAv"></span><span class="lbl meName"></span> 🔒</button>
+ </header>
+ <div class="cwrap">
+  <aside class="cats" id="catsSide"></aside>
+  <div class="mcol">
+   <div class="mtools">
+    <div class="search"><input id="search" class="inp" type="search" placeholder="Search menu…  ( / )" autocomplete="off"></div>
+    <div class="chips" id="catsChips"></div>
+   </div>
+   <div class="mgrid" id="mgrid"><div class="empty">Loading menu…</div></div>
+  </div>
+  <section class="order empty" id="order">
+   <div class="obar" id="obar"><div class="ot"><b id="oTitle">Table 1</b><small id="oCount">No items yet</small></div><div class="ototal">Rs <span id="oTotal">0</span></div><span class="ochev">View ▲</span></div>
+   <div class="obody">
+    <div class="seg" id="otype"><button data-t="Dine-in" class="on">🍽 Dine-in</button><button data-t="Takeaway">🥡 Takeaway</button><button data-t="Delivery">🛵 Delivery</button></div>
+    <div class="lines" id="lines"></div>
+    <div class="ofoot">
+     <div class="frow"><input id="note" class="inp" placeholder="Order note (e.g. birthday, extra spicy)"></div>
+     <div class="frow"><input id="disc" class="inp" type="number" min="0" inputmode="decimal" placeholder="Discount"><button id="dmode" title="Switch Rs / %">Rs</button></div>
+     <div class="paym" id="paym"><button data-m="Cash" class="on">💵 Cash</button><button data-m="QR">📱 QR</button><button data-m="Card">💳 Card</button></div>
+     <div class="frow" id="cashRow"><input id="recv" class="inp" type="number" min="0" inputmode="numeric" placeholder="Cash received"></div>
+     <div class="quick" id="quick"></div>
+     <div class="tots">
+      <div><span>Subtotal</span><span>Rs <span id="tSub">0</span></span></div>
+      <div id="tDiscR" class="hidden"><span>Discount</span><span>− Rs <span id="tDisc">0</span></span></div>
+      <div id="tSvcR" class="hidden"><span id="tSvcL">Service</span><span>Rs <span id="tSvc">0</span></span></div>
+      <div id="tVatR" class="hidden"><span id="tVatL">VAT</span><span>Rs <span id="tVat">0</span></span></div>
+      <div class="g"><span>TOTAL</span><span>Rs <span id="tTot">0</span></span></div>
+      <div id="tChgR" class="c hidden"><span>Change to return</span><span>Rs <span id="tChg">0</span></span></div>
+     </div>
+     <div class="oacts"><button class="btn" id="kotBtn">🍳 KOT</button><button class="btn" id="payBtn">PAY &amp; PRINT</button><button class="btn" id="clrBtn" title="Clear">✕</button></div>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div id="sheetBg"></div>
+</div>
+
+<!-- ============ ADMIN ============ -->
+<div id="admin" class="hidden">
+ <header class="top">
+  <div class="brand"><div class="lg">☕</div><span class="nm"><span class="cafeName">SUSARA CAFFE</span> · Admin</span><span class="dot"></span></div>
+  <span class="sp"></span>
+  <button class="tbtn pri" id="toCounter">🧾<span class="lbl"> Open Counter</span></button>
+  <button class="tbtn" id="lockA"><span class="av sm meAv"></span><span class="lbl meName"></span> 🔒</button>
+ </header>
+ <div class="awrap">
+  <nav class="side" id="side">
+   <button data-p="dash" class="on">🏠 Dashboard</button>
+   <button data-p="reports">📊 Reports</button>
+   <button data-p="menu">🍽️ Menu</button>
+   <button data-p="staff">👥 Staff &amp; PINs</button>
+   <button data-p="cash">💵 Cash &amp; Expenses</button>
+   <button data-p="settings">⚙️ Settings</button>
+  </nav>
+  <main class="acontent">
+
+   <!-- DASHBOARD -->
+   <section id="p-dash" class="pane">
+    <div class="ah"><h2>Good <span id="greet">day</span>, <span class="meName"></span> 👋</h2><span class="muted" id="dashDate"></span></div>
+    <div class="kpis">
+     <div class="kpi dark"><small>Today's Sales</small><b id="dSales">Rs 0</b></div>
+     <div class="kpi"><small>Orders</small><b id="dOrders">0</b></div>
+     <div class="kpi"><small>Avg Order</small><b id="dAvg">Rs 0</b></div>
+     <div class="kpi ok"><small>Cash</small><b id="dCash">Rs 0</b></div>
+     <div class="kpi blue"><small>QR / Card</small><b id="dDig">Rs 0</b></div>
+     <div class="kpi"><small>Open Tables</small><b id="dOpen">0</b></div>
+    </div>
+    <div class="two">
+     <div class="panel"><h3>Last 7 days</h3><div id="d7"></div></div>
+     <div class="panel"><h3>🏆 Top items today</h3><div id="dTop"></div></div>
+    </div>
+    <div class="half">
+     <div class="panel"><h3>🧾 Latest orders</h3><div class="olist" id="dRecent"></div></div>
+     <div class="panel"><h3>🪑 Open tables now</h3><div class="olist" id="dTables"></div></div>
+    </div>
+   </section>
+
+   <!-- REPORTS -->
+   <section id="p-reports" class="pane hidden">
+    <div class="ah"><h2>📊 Reports <span class="muted" id="repTitle" style="font-size:.95rem;font-weight:600"></span></h2>
+     <span class="row"><button class="btn blue sm" id="csvBtn">⬇ CSV</button><button class="btn dark sm" id="printRep">🖨 Print summary</button><button class="btn ghost sm" id="rebuildBtn">Rebuild totals</button></span></div>
+    <div class="panel">
+     <div class="row">
+      <div class="sg" id="modeSg"><button data-m="daily" class="on">Day</button><button data-m="monthly">Month</button><button data-m="range">Range</button></div>
+      <span id="fD"><input type="date" id="fDate" class="inp" style="width:auto;padding:8px 10px"></span>
+      <span id="fM" class="hidden"><input type="month" id="fMonth" class="inp" style="width:auto;padding:8px 10px"></span>
+      <span id="fR" class="row hidden"><input type="date" id="fFrom" class="inp" style="width:auto;padding:8px 10px"> → <input type="date" id="fTo" class="inp" style="width:auto;padding:8px 10px"></span>
+      <button class="btn ghost sm" id="qYest">Yesterday</button><button class="btn ghost sm" id="q7">Last 7 days</button>
+     </div>
+    </div>
+    <div class="kpis">
+     <div class="kpi dark"><small>Net Sales</small><b id="rSales">Rs 0</b></div>
+     <div class="kpi"><small>Orders</small><b id="rOrders">0</b></div>
+     <div class="kpi"><small>Avg Order</small><b id="rAvg">Rs 0</b></div>
+     <div class="kpi ok"><small>Cash</small><b id="rCash">Rs 0</b></div>
+     <div class="kpi blue"><small>QR / Card</small><b id="rDig">Rs 0</b></div>
+     <div class="kpi"><small>Discounts</small><b id="rDisc">Rs 0</b></div>
+     <div class="kpi"><small>Service + VAT</small><b id="rTax">Rs 0</b></div>
+     <div class="kpi bad"><small>Expenses</small><b id="rExp">Rs 0</b></div>
+     <div class="kpi ok"><small>Sales − Expenses</small><b id="rNet">Rs 0</b></div>
+     <div class="kpi bad"><small>Voided</small><b id="rVoid">0</b></div>
+    </div>
+    <div class="two">
+     <div class="panel"><h3 id="chartTitle">Sales by hour</h3><div id="rChart"></div></div>
+     <div class="panel"><h3>Breakdown</h3><div id="rSplit"></div></div>
+    </div>
+    <div class="half">
+     <div class="panel"><h3>🏆 Item sales</h3><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Revenue</th></tr></thead><tbody id="rItems"></tbody></table></div>
+     <div class="panel"><h3>👤 By staff</h3><table><thead><tr><th>Staff</th><th class="n">Orders</th><th class="n">Sales</th></tr></thead><tbody id="rStaff"></tbody></table></div>
+    </div>
+    <div class="panel"><div class="ah" style="margin-bottom:8px"><h3 style="margin:0">🧾 Orders</h3><input id="rSearch" class="inp" placeholder="Search #, table, item, staff…" style="max-width:300px;padding:8px 10px"></div>
+     <table><thead><tr><th>#</th><th>Time</th><th>Table</th><th>Items</th><th>Pay</th><th>Staff</th><th class="n">Total</th><th></th></tr></thead><tbody id="rOrdersT"></tbody></table></div>
+   </section>
+
+   <!-- MENU -->
+   <section id="p-menu" class="pane hidden">
+    <div class="ah"><h2>🍽️ Menu</h2><span class="row"><button class="btn blue sm" id="autoPhotoBtn">📷 Auto-fill photos</button><button class="btn ghost sm" id="seedBtn">Load starter menu</button></span></div>
+    <div class="panel">
+     <h3>Add item</h3>
+     <div style="display:grid;grid-template-columns:2fr 1fr 1.3fr auto;gap:8px">
+      <input id="niName" class="inp" placeholder="Item name" maxlength="40">
+      <input id="niPrice" class="inp" type="number" min="0" placeholder="Price (Rs)">
+      <input id="niCat" class="inp" list="catList" placeholder="Category">
+      <button class="btn" id="niBtn">Add</button>
+     </div>
+     <datalist id="catList"></datalist>
+    </div>
+    <div class="panel">
+     <div class="ah" style="margin-bottom:6px"><input id="mSearch" class="inp" placeholder="Filter…" style="max-width:260px;padding:8px 10px"><span class="muted" id="mCount"></span></div>
+     <table><thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>On sale</th><th></th></tr></thead><tbody id="mBody"></tbody></table>
+    </div>
+   </section>
+
+   <!-- STAFF -->
+   <section id="p-staff" class="pane hidden">
+    <div class="ah"><h2>👥 Staff &amp; PINs</h2></div>
+    <div class="panel">
+     <h3>Add a person</h3>
+     <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px">
+      <input id="nuName" class="inp" placeholder="Name (shown on login screen)" maxlength="24">
+      <select id="nuRole" class="inp"><option value="staff">Staff (counter only)</option><option value="admin">Admin (everything)</option></select>
+      <input id="nuPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN">
+      <button class="btn" id="nuBtn">Add</button>
+     </div>
+     <p class="muted" style="margin:10px 0 0;font-size:.85rem">Tell each person their PIN privately. Staff can take orders and print; only admins see reports, change prices, void orders or manage staff.</p>
+    </div>
+    <div class="panel"><table><thead><tr><th>Person</th><th>Role</th><th class="n">Sales today</th><th>Active</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+   </section>
+
+   <!-- CASH -->
+   <section id="p-cash" class="pane hidden">
+    <div class="ah"><h2>💵 Cash &amp; Expenses</h2><input type="date" id="cDate" class="inp" style="width:auto;padding:8px 10px"></div>
+    <div class="panel">
+     <h3>Cash drawer</h3>
+     <div class="sumbox">
+      <div><small>Opening</small><b id="cOpen">Rs 0</b></div>
+      <div><small>+ Cash sales</small><b id="cSales">Rs 0</b></div>
+      <div><small>− Cash expenses</small><b id="cExp">Rs 0</b></div>
+      <div><small>= Expected</small><b id="cExpected" style="color:var(--car)">Rs 0</b></div>
+      <div><small>Counted</small><b id="cCounted">–</b></div>
+      <div><small>Difference</small><b id="cVar">–</b></div>
+     </div>
+     <div class="grid2">
+      <div class="ff"><label>Opening cash (Rs)</label><input id="cOpenIn" class="inp" type="number" min="0" placeholder="0"></div>
+      <div class="ff"><label>Closing cash counted (Rs)</label><input id="cCloseIn" class="inp" type="number" min="0" placeholder="Fill at closing"></div>
+     </div>
+     <div class="ff"><label>Notes</label><input id="cNotes" class="inp" placeholder="e.g. Rs 50 short, gave change from pocket"></div>
+     <button class="btn ok" id="cSave">Save drawer</button>
+    </div>
+    <div class="panel">
+     <h3>Expenses</h3>
+     <div style="display:grid;grid-template-columns:2fr 1.3fr 1fr 1.4fr auto;gap:8px">
+      <input id="eDesc" class="inp" placeholder="What? (e.g. 10L milk)">
+      <input id="eCat" class="inp" list="eCats" placeholder="Category">
+      <input id="eAmt" class="inp" type="number" min="0" placeholder="Rs">
+      <select id="eFrom" class="inp"><option value="cash">From cash drawer</option><option value="other">Bank / QR / owner</option></select>
+      <button class="btn" id="eAdd">Add</button>
+     </div>
+     <datalist id="eCats"><option value="Milk & Dairy"><option value="Vegetables & Meat"><option value="Groceries"><option value="Gas / Fuel"><option value="Staff Salary"><option value="Rent"><option value="Electricity & Water"><option value="Repairs"><option value="Other"></datalist>
+     <table style="margin-top:10px"><thead><tr><th>Description</th><th>Category</th><th>Paid from</th><th class="n">Amount</th><th></th></tr></thead><tbody id="eBody"></tbody></table>
+    </div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section id="p-settings" class="pane hidden">
+    <div class="ah"><h2>⚙️ Settings</h2></div>
+    <div class="panel">
+     <h3>Café &amp; receipt</h3>
+     <div class="grid2">
+      <div class="ff"><label>Café name</label><input id="sName" class="inp" maxlength="32"></div>
+      <div class="ff"><label>Address</label><input id="sAddr" class="inp" maxlength="40"></div>
+      <div class="ff"><label>Phone</label><input id="sPhone" class="inp" maxlength="20"></div>
+      <div class="ff"><label>PAN / VAT No.</label><input id="sPan" class="inp" maxlength="20"></div>
+      <div class="ff"><label>Receipt footer</label><input id="sFooter" class="inp" maxlength="40"></div>
+      <div class="ff"><label>Printer paper</label><select id="sPaper" class="inp"><option value="58">58 mm (small)</option><option value="80">80 mm (wide)</option></select></div>
+     </div>
+     <h3 style="margin-top:8px">Charges</h3>
+     <div class="grid2">
+      <div class="ff"><label>Service charge %</label><input id="sSvc" class="inp" type="number" min="0" max="30" step="0.5" placeholder="0 = off"></div>
+      <div class="ff"><label>VAT %</label><input id="sVat" class="inp" type="number" min="0" max="30" step="0.5" placeholder="0 = off (13 if registered)"></div>
+     </div>
+     <h3 style="margin-top:8px">Counter</h3>
+     <div class="grid2">
+      <div class="ff"><label>Number of tables</label><input id="sTables" class="inp" type="number" min="1" max="60"></div>
+      <div class="ff"><label>Auto-lock after (minutes idle)</label><input id="sLock" class="inp" type="number" min="0" max="240" placeholder="0 = never"></div>
+     </div>
+     <button class="btn ok" id="sSave">Save settings</button>
+    </div>
+    <div class="panel">
+     <h3>My PIN</h3>
+     <p class="muted" style="margin-top:0">Change the PIN you use to log in.</p>
+     <button class="btn dark" id="myPinBtn">Change my PIN</button>
+    </div>
+   </section>
+
+  </main>
+ </div>
+</div>
+
+<!-- ============ MODAL / TOAST / RECEIPT ============ -->
+<div id="modal"><div class="mbox"><div class="mh"><span id="mTitle"></span><button id="mClose">✕</button></div><div class="mb" id="mBody2"></div></div></div>
+<div id="toast"></div>
+<pre id="receipt"></pre>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, onValue, get, set, push, update, remove, increment, serverTimestamp, runTransaction, query as fq, orderByChild, orderByKey, equalTo, startAt, endAt, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBHzpuRGip1KJoqeDm4wSgEpYJNvTzvJdI",
+  authDomain: "susara-pos.firebaseapp.com",
+  databaseURL: "https://susara-pos-default-rtdb.firebaseio.com",
+  projectId: "susara-pos",
+  storageBucket: "susara-pos.firebasestorage.app",
+  messagingSenderId: "928003326934",
+  appId: "1:928003326934:web:63d37126704fa557615a77"
+});
+const auth = getAuth(app);
+const db = getDatabase(app);
+const ROOT = 'cafe';
+const R = p => ref(db, ROOT + '/' + p);
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const ds = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const today = () => ds(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return ds(d); };
+const rs = n => 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const arr = v => Array.isArray(v) ? v.filter(Boolean) : Object.values(v || {});
+const load = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const tkey = t => (String(t ?? '').trim() || '-').replace(/[.#$\[\]\/]/g, '_').slice(0, 20);
+const ago = ts => { const m = Math.max(0, Math.round((Date.now() - (ts || 0)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
+const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const COLORS = ['#c8742c','#2f9e6e','#3d7fd6','#9b5de5','#d64545','#0f9b9b','#b5179e','#6a994e','#e07a5f','#457b9d'];
+const colorFor = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const ICONS = [[/iced|cold coffee/i,'🧋','Iced coffee'],[/coke|cold drink|soda/i,'🥤','Coca-Cola'],[/espresso/i,'☕','Espresso'],[/americano/i,'☕','Caffè Americano'],[/cappuccino/i,'☕','Cappuccino'],[/latte/i,'☕','Caffè latte'],[/coffee/i,'☕','Coffee'],[/chocolate/i,'🍫','Hot chocolate'],[/momo/i,'🥟','Momo (food)'],[/green tea/i,'🍵','Green tea'],[/black tea/i,'🍵','Black tea'],[/\btea\b/i,'🍵','Tea'],[/omelette/i,'🍳','Omelette'],[/chana/i,'🫘','Chana masala'],[/toast/i,'🍞','Toast'],[/momo/i,'🥟','Momo (food)'],[/chow ?mein/i,'🍜','Chow mein'],[/thukpa/i,'🍜','Thukpa'],[/sandwich/i,'🥪','Sandwich'],[/burger/i,'🍔','Hamburger'],[/roll/i,'🌯','Kati roll'],[/fries/i,'🍟','French fries'],[/nugget/i,'🍗','Chicken nugget'],[/paneer/i,'🧀','Paneer'],[/chilli/i,'🍗','Chili chicken'],[/mango/i,'🥭','Mango lassi'],[/banana/i,'🍌','Lassi'],[/lassi/i,'🥛','Lassi'],[/egg|anda/i,'🥚','Egg as food'],[/cake|pastry|brownie/i,'🍰','Cake'],[/juice/i,'🧃','Juice'],[/pizza/i,'🍕','Pizza'],[/rice|biryani/i,'🍛','Biryani'],[/water/i,'💧','Bottled water']];
+const iconFor = n => (ICONS.find(x => x[0].test(n || '')) || [0, '🍽️'])[1];
+const okPhoto = p => typeof p === 'string' && /^(data:image\/|https:\/\/)/.test(p);
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 4500 : 2200); }
+async function hashPin(uid, pin) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`susara-pos|${uid}|${pin}`));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const validPin = p => /^\d{4}$/.test(p);
+function openModal(title, html) { $('mTitle').textContent = title; $('mBody2').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); S.modal = ''; }
+$('mClose').onclick = closeModal;
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+
+const DEFAULT_MENU = [
+  ["Black Coffee",100,"Coffee & Hot Drinks"],["Milk Coffee",120,"Coffee & Hot Drinks"],["Espresso",110,"Coffee & Hot Drinks"],["Americano",130,"Coffee & Hot Drinks"],["Cappuccino",150,"Coffee & Hot Drinks"],["Café Latte",160,"Coffee & Hot Drinks"],["Hot Chocolate",180,"Coffee & Hot Drinks"],
+  ["Black Tea",40,"Teas"],["Milk Tea",50,"Teas"],["Lemon Tea",60,"Teas"],["Ginger Honey Tea",80,"Teas"],["Green Tea",70,"Teas"],
+  ["Plain Omelette",70,"Breakfast"],["Masala Omelette",90,"Breakfast"],["Chana Fry",100,"Breakfast"],["Chana Anda Set",140,"Breakfast"],["Toast with Butter/Jam",80,"Breakfast"],
+  ["Veg Steam Momo",130,"Momos"],["Veg Fried Momo",150,"Momos"],["Veg C Momo",180,"Momos"],["Chicken Steam Momo",180,"Momos"],["Chicken Fried Momo",200,"Momos"],["Chicken C Momo",230,"Momos"],["Chicken Jhol Momo",210,"Momos"],
+  ["Veg Chowmein",130,"Chowmein & Thukpa"],["Egg Chowmein",160,"Chowmein & Thukpa"],["Chicken Chowmein",190,"Chowmein & Thukpa"],["Mix Chowmein",220,"Chowmein & Thukpa"],["Veg Thukpa",140,"Chowmein & Thukpa"],["Chicken Thukpa",200,"Chowmein & Thukpa"],
+  ["Veg Sandwich",140,"Sandwiches & Burgers"],["Chicken Sandwich",200,"Sandwiches & Burgers"],["Veg Burger",160,"Sandwiches & Burgers"],["Chicken Burger",220,"Sandwiches & Burgers"],["Chicken Kathi Roll",210,"Sandwiches & Burgers"],
+  ["French Fries",140,"Snacks"],["Peri Peri Fries",170,"Snacks"],["Chicken Chilli",280,"Snacks"],["Paneer Chilli",260,"Snacks"],["Chicken Nuggets",250,"Snacks"],
+  ["Plain Sweet Lassi",100,"Lassi & Cold Drinks"],["Banana Lassi",140,"Lassi & Cold Drinks"],["Mango Lassi",160,"Lassi & Cold Drinks"],["Iced Cold Coffee",180,"Lassi & Cold Drinks"],["Cold Drinks / Coke 500ml",80,"Lassi & Cold Drinks"]
+];
+const DEF_SET = { name: 'SUSARA CAFFE', address: '', phone: '', pan: '', footer: 'Thank you! Please visit again', paper: '58', service: 0, vat: 0, tables: 12, autoLock: 0 };
+
+/* ================= state ================= */
+const DEVICE = load('pos_device', null) || (() => { const d = Math.random().toString(36).slice(2, 10); save('pos_device', d); return d; })();
+const S = {
+  settings: { ...DEF_SET, ...load('pos_settings', {}) }, users: null, menu: load('pos_menu', []), open: {}, user: null, screen: 'boot', modal: '',
+  // counter
+  cart: [], cat: 'All', q: '', method: 'Cash', otype: 'Dine-in', discMode: 'rs', busy: false, table: load('pos_table', '1'),
+  syncT: null, lastWrite: 0, prevOpen: {}, firstOpen: true, recent: [],
+  // admin
+  pane: 'dash', mode: 'daily', pOrders: {}, pExp: {}, register: {}, unsub: {}, mQ: '', todayOrders: {}
+};
+const show = id => { ['boot', 'fatal', 'setup', 'login', 'counter', 'admin'].forEach(x => $(x).classList.toggle('hidden', x !== id)); S.screen = id; };
+const isAdmin = () => S.user && S.user.role === 'admin';
+function fatal(msg) { $('fatalMsg').innerHTML = esc(msg); show('fatal'); }
+
+/* ================= boot ================= */
+let started = false;
+onAuthStateChanged(auth, u => { if (u && !started) { started = true; startData(); } });
+signInAnonymously(auth).catch(e => fatal(/admin-restricted|operation-not-allowed/.test(e.code || '') ? 'Anonymous sign-in is turned off in Firebase.' : 'Could not connect: ' + (e.message || e)));
+if (!window.isSecureContext || !crypto.subtle) setTimeout(() => fatal('Open this app from an https:// address (e.g. Firebase Hosting or GitHub Pages) so PINs can be checked securely.'), 50);
+
+function permErr(e) { fatal('The database refused access (' + (e && e.message || 'permission denied') + '). The rules probably need updating.'); }
+
+function startData() {
+  onValue(ref(db, '.info/connected'), s => $$('.dot').forEach(d => d.classList.toggle('on', s.val() === true)));
+  onValue(R('settings'), s => { S.settings = { ...DEF_SET, ...(s.val() || {}) }; save('pos_settings', S.settings); applySettings(); }, permErr);
+  onValue(R('menu'), s => {
+    const d = s.val() || {};
+    S.menu = Object.keys(d).map(id => ({ id, ...d[id] })).filter(i => i.name && Number(i.price) >= 0);
+    save('pos_menu', S.menu);
+    if (S.screen === 'counter') { renderCats(); renderMenu(); }
+    if (S.screen === 'admin' && S.pane === 'menu') renderMenuAdmin();
+  }, () => {});
+  onValue(R('users'), s => { S.users = s.val() || {}; usersChanged(); }, permErr);
+  onValue(R('open'), s => openChanged(s.val() || {}), () => {});
+}
+function applySettings() {
+  $$('.cafeName').forEach(e => e.textContent = S.settings.name || 'SUSARA CAFFE');
+  $('lgName').textContent = S.settings.name || 'SUSARA CAFFE';
+  document.title = (S.settings.name || 'Susara Caffe') + ' POS';
+  if (S.screen === 'counter') totals();
+  if (S.screen === 'admin' && S.pane === 'settings') fillSettings();
+}
+
+function usersChanged() {
+  const ids = Object.keys(S.users);
+  if (!ids.length) { if (!S.user) show('setup'); return; }
+  if (S.user) {
+    const u = S.users[S.user.id];
+    if (!u || !u.active) { lock('Your account was turned off by admin.'); return; }
+    S.user.name = u.name; S.user.role = u.role; paintMe();
+    if (S.screen === 'admin' && S.user.role !== 'admin') goCounter();
+    if (S.screen === 'admin' && S.pane === 'staff') renderStaff();
+    return;
+  }
+  const ss = load('pos_session', null), lim = (Number(S.settings.autoLock) || 0) * 60000 || 12 * 3600000;
+  if (ss && S.users[ss.id]?.active && Date.now() - ss.at < lim) enter(ss.id, true);
+  else showLogin();
+}
+
+/* ================= first-run setup ================= */
+$('suBtn').onclick = async () => {
+  const cafe = $('suCafe').value.trim() || 'SUSARA CAFFE', name = $('suName').value.trim(), pin = $('suPin').value, pin2 = $('suPin2').value;
+  $('suErr').textContent = '';
+  if (!name) return $('suErr').textContent = 'Enter your name.';
+  if (!validPin(pin)) return $('suErr').textContent = 'PIN must be exactly 4 numbers.';
+  if (pin !== pin2) return $('suErr').textContent = 'The two PINs do not match.';
+  $('suBtn').disabled = true;
+  try {
+    const existing = (await get(R('users'))).val();
+    if (existing && Object.keys(existing).length) { toast('Café already set up — please log in'); return; }
+    const id = push(R('users')).key;
+    const up = {};
+    up[`${ROOT}/users/${id}`] = { name, role: 'admin', active: true, pin: await hashPin(id, pin), createdAt: new Date().toISOString() };
+    up[`${ROOT}/settings`] = { ...DEF_SET, name: cafe };
+    if ($('suMenu').checked) DEFAULT_MENU.forEach(([n, p, c]) => { up[`${ROOT}/menu/${push(R('menu')).key}`] = { name: n, price: p, category: c, available: true }; });
+    await update(ref(db), up);
+    enter(id);
+    toast(`Welcome, ${name}! Add your staff in “Staff & PINs”.`);
+  } catch (e) { $('suErr').textContent = 'Could not save: ' + e.message; }
+  finally { $('suBtn').disabled = false; }
+};
+
+/* ================= login ================= */
+let pinUser = null, pinVal = '', tries = {};
+function showLogin(msg) {
+  show('login'); pinUser = null; pinVal = '';
+  $('lgPick').classList.remove('hidden'); $('lgPin').classList.add('hidden');
+  const list = Object.entries(S.users || {}).filter(([, u]) => u.active).sort((a, b) => (a[1].role === 'admin') - (b[1].role === 'admin') || a[1].name.localeCompare(b[1].name));
+  $('lgUsers').innerHTML = list.map(([id, u]) => `<button class="utile" data-u="${esc(id)}"><span class="av" style="background:${colorFor(u.name)}">${esc(initials(u.name))}</span><b>${esc(u.name)}</b><small>${u.role === 'admin' ? 'Admin' : 'Staff'}</small></button>`).join('');
+  if (msg) toast(msg, true);
+}
+$('lgUsers').addEventListener('click', e => {
+  const b = e.target.closest('[data-u]'); if (!b) return;
+  const u = S.users[b.dataset.u]; if (!u) return;
+  pinUser = b.dataset.u; pinVal = '';
+  $('pinWho').innerHTML = `<span class="av" style="background:${colorFor(u.name)}">${esc(initials(u.name))}</span>${esc(u.name)}`;
+  $('pinErr').textContent = ''; paintDots();
+  $('lgPick').classList.add('hidden'); $('lgPin').classList.remove('hidden');
+});
+$('pad').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join('') + '<button class="t" data-k="back">← Back</button><button data-k="0">0</button><button class="t" data-k="del">⌫</button>';
+$('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) padKey(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (S.screen !== 'login' || !pinUser) return;
+  if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('del'); else if (e.key === 'Escape') padKey('back');
+});
+const paintDots = () => [...$('pinDots').children].forEach((d, i) => d.classList.toggle('f', i < pinVal.length));
+async function padKey(k) {
+  if (k === 'back') return showLogin();
+  if (k === 'del') { pinVal = pinVal.slice(0, -1); paintDots(); return; }
+  const t = tries[pinUser] || { n: 0, until: 0 };
+  if (Date.now() < t.until) { $('pinErr').textContent = `Too many wrong tries. Wait ${Math.ceil((t.until - Date.now()) / 1000)}s`; return; }
+  if (pinVal.length >= 4) return;
+  pinVal += k; paintDots();
+  if (pinVal.length < 4) return;
+  const u = S.users[pinUser];
+  const ok = u && u.active && (await hashPin(pinUser, pinVal)) === u.pin;
+  if (ok) { tries[pinUser] = { n: 0, until: 0 }; enter(pinUser); return; }
+  t.n++; if (t.n >= 5) { t.until = Date.now() + 30000; t.n = 0; }
+  tries[pinUser] = t;
+  $('pinDots').classList.add('shake'); setTimeout(() => $('pinDots').classList.remove('shake'), 400);
+  $('pinErr').textContent = t.until > Date.now() ? 'Locked for 30 seconds' : 'Wrong PIN, try again';
+  pinVal = ''; setTimeout(paintDots, 250);
+}
+setInterval(() => { const d = new Date(); $('lgClock').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }, 1000);
+
+function enter(id, restored) {
+  const u = S.users[id]; if (!u) return showLogin();
+  S.user = { id, name: u.name, role: u.role };
+  touch(true); paintMe();
+  if (u.role === 'admin' && !restored) goAdmin('dash');
+  else if (u.role === 'admin' && load('pos_screen', 'admin') === 'admin') goAdmin(load('pos_pane', 'dash'));
+  else goCounter();
+}
+function paintMe() {
+  if (!S.user) return;
+  $$('.meName').forEach(e => e.textContent = S.user.name);
+  $$('.meAv').forEach(e => { e.textContent = initials(S.user.name); e.style.background = colorFor(S.user.name); });
+  $('toAdmin').classList.toggle('hidden', !isAdmin());
+}
+function lock(msg) {
+  flushSync(); S.user = null; localStorage.removeItem('pos_session'); closeModal(); setSheet(false);
+  showLogin(msg);
+}
+$('lockC').onclick = () => lock(); $('lockA').onclick = () => lock();
+let lastTouch = 0;
+function touch(force) { if (!S.user) return; const n = Date.now(); if (force || n - lastTouch > 15000) { lastTouch = n; save('pos_session', { id: S.user.id, at: n }); } }
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => touch(), { passive: true }));
+setInterval(() => {
+  const m = Number(S.settings.autoLock) || 0;
+  if (S.user && m && Date.now() - lastTouch > m * 60000) lock('Locked after being idle');
+}, 20000);
+
+/* ================= COUNTER ================= */
+function goCounter() {
+  show('counter'); save('pos_screen', 'counter');
+  if (!S.counterInit) {
+    S.counterInit = true;
+    const lc = load('pos_cart', null);
+    S.cart = lc && lc.table === S.table && Array.isArray(lc.cart) ? lc.cart : [];
+    if (S.open[tkey(S.table)]) adopt(S.open[tkey(S.table)]);
+  }
+  renderCats(); renderMenu(); renderCart(false);
+}
+function renderCats() {
+  const counts = {}; S.menu.forEach(i => counts[i.category] = (counts[i.category] || 0) + 1);
+  const cats = ['All', ...Object.keys(counts)];
+  if (!cats.includes(S.cat)) S.cat = 'All';
+  $('catsSide').innerHTML = cats.map(c => `<button class="${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}<small>${c === 'All' ? S.menu.length : counts[c]}</small></button>`).join('');
+  $('catsChips').innerHTML = cats.map(c => `<button class="${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function renderMenu() {
+  const q = S.q.trim().toLowerCase();
+  const list = S.menu.filter(i => (S.cat === 'All' || i.category === S.cat) && (!q || i.name.toLowerCase().includes(q)));
+  if (!list.length) { $('mgrid').innerHTML = `<div class="empty">${S.menu.length ? 'No items match.' : 'Menu is empty — an admin can add items in Admin → Menu.'}</div>`; return; }
+  const inCart = {}; S.cart.forEach(c => inCart[c.id] = (inCart[c.id] || 0) + c.qty);
+  const cats = [...new Set(list.map(i => i.category))];
+  $('mgrid').innerHTML = cats.map(c => `<div class="msec">${esc(c)}</div><div class="items">` + list.filter(i => i.category === c).map(i => {
+    const out = i.available === false;
+    return `<button class="it${out ? ' out' : ''}" data-id="${esc(i.id)}">${inCart[i.id] ? `<span class="q">${inCart[i.id]}</span>` : ''}${out ? '<span class="so">SOLD OUT</span>' : ''}
+      <div class="ph">${okPhoto(i.photo) ? `<img loading="lazy" alt="" src="${esc(i.photo)}">` : iconFor(i.name)}</div><div class="nm">${esc(i.name)}</div><div class="pr">Rs ${Number(i.price)}</div></button>`;
+  }).join('') + '</div>').join('');
+}
+const catClick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.cat = b.dataset.c; renderCats(); renderMenu(); $('mgrid').scrollTop = 0; };
+$('catsSide').onclick = catClick; $('catsChips').onclick = catClick;
+$('search').addEventListener('input', e => { S.q = e.target.value; renderMenu(); });
+$('search').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = S.q.trim().toLowerCase(); if (!q) return;
+  const hits = S.menu.filter(i => i.available !== false && i.name.toLowerCase().includes(q));
+  if (hits.length === 1) { addItem(hits[0]); e.target.value = ''; S.q = ''; renderMenu(); }
+});
+$('mgrid').addEventListener('click', e => {
+  const el = e.target.closest('.it'); if (!el) return;
+  const m = S.menu.find(i => i.id === el.dataset.id); if (m) addItem(m);
+});
+function addItem(m) {
+  if (m.available === false) return toast(`${m.name} is sold out`, true);
+  const hit = S.cart.find(c => c.id === m.id);
+  hit ? hit.qty++ : S.cart.push({ id: m.id, name: m.name, price: Number(m.price), qty: 1, sent: 0, note: '' });
+  if (navigator.vibrate) navigator.vibrate(12);
+  renderCart();
+}
+function calc() {
+  const sub = S.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const dv = Math.max(0, Number($('disc').value) || 0);
+  const disc = Math.min(sub, S.discMode === 'pct' ? Math.round(sub * Math.min(dv, 100) / 100) : Math.round(dv));
+  const after = sub - disc;
+  const svc = Math.round(after * (Number(S.settings.service) || 0) / 100);
+  const vat = Math.round((after + svc) * (Number(S.settings.vat) || 0) / 100);
+  return { sub, disc, svc, vat, total: after + svc + vat };
+}
+function renderCart(sync = true) {
+  save('pos_cart', { table: S.table, cart: S.cart });
+  if (sync) syncOpen();
+  const n = S.cart.reduce((s, i) => s + i.qty, 0);
+  $('tableLbl').textContent = tableLabel(S.table);
+  $('oTitle').textContent = tableLabel(S.table);
+  $('oCount').textContent = n ? `${n} item${n > 1 ? 's' : ''} · ${S.otype}` : 'No items yet';
+  $('order').classList.toggle('empty', !n);
+  if (!n) setSheet(false);
+  $('lines').innerHTML = n ? S.cart.map((i, x) => {
+    const sent = i.sent || 0;
+    const ks = sent ? (sent >= i.qty ? `<small class="ks">✓ in kitchen${sent > i.qty ? ` · ${sent - i.qty} to cancel` : ''}</small>` : `<small class="ks p">${sent} in kitchen · ${i.qty - sent} new</small>`) : '';
+    return `<div class="ln"><div class="lnm" data-note="${x}"><b>${esc(i.name)}</b>${i.note ? `<small class="nt">✎ ${esc(i.note)}</small>` : '<small class="nt add">+ add note</small>'}${ks}</div>
+      <div class="qty"><button data-a="-" data-x="${x}">−</button><b>${i.qty}</b><button data-a="+" data-x="${x}">+</button></div><div class="am">${i.price * i.qty}</div></div>`;
+  }).join('') : '<div class="empty" style="color:#a38f7f">Tap menu items to start an order</div>';
+  totals(); renderMenu();
+}
+function totals() {
+  if (S.screen !== 'counter') return;
+  const c = calc(), t = c.total, cash = S.method === 'Cash';
+  $('oTotal').textContent = t.toLocaleString('en-IN'); $('tTot').textContent = t.toLocaleString('en-IN'); $('tSub').textContent = c.sub;
+  $('tDiscR').classList.toggle('hidden', !c.disc); $('tDisc').textContent = c.disc;
+  $('tSvcR').classList.toggle('hidden', !c.svc); $('tSvc').textContent = c.svc; $('tSvcL').textContent = `Service ${Number(S.settings.service) || 0}%`;
+  $('tVatR').classList.toggle('hidden', !c.vat); $('tVat').textContent = c.vat; $('tVatL').textContent = `VAT ${Number(S.settings.vat) || 0}%`;
+  $('cashRow').classList.toggle('hidden', !cash);
+  const qc = [...new Set([t, Math.ceil(t / 100) * 100, Math.ceil(t / 500) * 500, Math.ceil(t / 1000) * 1000])].filter(v => v > 0).slice(0, 4);
+  $('quick').classList.toggle('hidden', !cash || !t);
+  $('quick').innerHTML = qc.map(v => `<button data-v="${v}">${v === t ? 'Exact' : v}</button>`).join('');
+  const rv = Number($('recv').value) || 0;
+  $('tChgR').classList.toggle('hidden', !(cash && rv)); $('tChg').textContent = Math.max(0, rv - t);
+  const pend = S.cart.reduce((s, i) => s + Math.abs(i.qty - (i.sent || 0)), 0);
+  $('kotBtn').textContent = pend ? `🍳 KOT (${pend})` : '🍳 KOT'; $('kotBtn').disabled = !pend;
+  $('payBtn').disabled = S.busy || !S.cart.length;
+}
+const tableLabel = t => /^\d+$/.test(String(t)) ? 'Table ' + t : String(t);
+
+$('lines').addEventListener('click', e => {
+  const nm = e.target.closest('[data-note]');
+  if (nm) { const i = S.cart[+nm.dataset.note]; if (!i) return; const v = prompt(`Note for ${i.name}`, i.note || ''); if (v !== null) { i.note = v.trim().slice(0, 60); renderCart(); } return; }
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const x = +b.dataset.x, i = S.cart[x]; if (!i) return;
+  if (b.dataset.a === '+') i.qty++;
+  else { if (i.qty === 1 && (i.sent || 0) > 0 && !confirm(`${i.name} was already sent to the kitchen. Remove it?`)) return; i.qty--; }
+  if (i.qty <= 0) S.cart.splice(x, 1);
+  renderCart();
+});
+function setType(t, sync = true) { S.otype = t; [...$('otype').children].forEach(x => x.classList.toggle('on', x.dataset.t === t)); if (sync) renderCart(); }
+$('otype').onclick = e => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); };
+$('paym').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.method = b.dataset.m; [...$('paym').children].forEach(x => x.classList.toggle('on', x === b)); totals(); };
+$('dmode').onclick = () => { S.discMode = S.discMode === 'rs' ? 'pct' : 'rs'; $('dmode').textContent = S.discMode === 'rs' ? 'Rs' : '%'; totals(); };
+$('quick').onclick = e => { const b = e.target.closest('button'); if (b) { $('recv').value = b.dataset.v; totals(); } };
+$('disc').oninput = totals; $('recv').oninput = totals;
+$('note').oninput = () => S.cart.length && syncOpen();
+$('clrBtn').onclick = () => { if (S.cart.length && confirm(`Clear ${tableLabel(S.table)}?${S.cart.some(i => i.sent) ? ' Some items were already sent to the kitchen.' : ''}`)) resetOrder(); };
+$('payBtn').onclick = pay; $('kotBtn').onclick = sendKOT;
+function resetOrder() {
+  S.cart = []; $('note').value = ''; $('disc').value = ''; $('recv').value = '';
+  S.method = 'Cash'; [...$('paym').children].forEach((x, i) => x.classList.toggle('on', i === 0));
+  setType('Dine-in', false); renderCart();
+}
+// mobile sheet
+const narrow = matchMedia('(max-width:820px)');
+function setSheet(v) { document.querySelector('.ochev').textContent = v && narrow.matches ? 'Hide ▼' : 'View ▲'; $('order').classList.toggle('open', v && narrow.matches); $('sheetBg').style.display = v && narrow.matches ? 'block' : 'none'; document.body.style.overflow = v && narrow.matches ? 'hidden' : ''; }
+$('obar').onclick = () => { if (narrow.matches) setSheet(!$('order').classList.contains('open')); };
+$('sheetBg').onclick = () => setSheet(false);
+narrow.addEventListener('change', () => setSheet(false));
+
+/* --- open tables (live across all devices) --- */
+function syncOpen() { clearTimeout(S.syncT); S.syncT = setTimeout(pushOpen, 350); }
+function flushSync() { if (S.syncT) { clearTimeout(S.syncT); pushOpen(); } }
+function pushOpen() {
+  S.syncT = null; if (!S.user) return;
+  const r = R('open/' + tkey(S.table)); S.lastWrite = Date.now();
+  if (!S.cart.length) { set(r, null).catch(() => {}); return; }
+  set(r, { table: S.table, type: S.otype, note: $('note').value.trim(), total: calc().total, by: S.user.name, device: DEVICE, updatedAt: Date.now(),
+    items: S.cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, sent: i.sent || 0, note: i.note || '' })) })
+    .catch(e => toast('Could not save table: ' + e.message, true));
+}
+function adopt(o) {
+  S.cart = arr(o && o.items).map(i => ({ id: i.id, name: i.name, price: Number(i.price), qty: Number(i.qty), sent: Number(i.sent) || 0, note: i.note || '' }));
+  $('note').value = (o && o.note) || ''; setType((o && o.type) || 'Dine-in', false);
+}
+function openChanged(all) {
+  const k = tkey(S.table), o = all[k];
+  if (S.counterInit && !S.syncT) {
+    if (o && (S.firstOpen || (o.device !== DEVICE && (o.updatedAt || 0) > S.lastWrite))) { adopt(o); if (S.screen === 'counter') renderCart(false); }
+    else if (!o && S.firstOpen && S.cart.length) syncOpen();
+    else if (!o && S.prevOpen[k] && S.cart.length && Date.now() - S.lastWrite > 1500) { S.cart = []; $('note').value = ''; if (S.screen === 'counter') renderCart(false); toast(`${tableLabel(S.table)} was closed on another device`); }
+  }
+  if (S.counterInit) S.firstOpen = false;
+  S.prevOpen = S.open = all;
+  const n = Object.keys(all).length;
+  $('openCount').classList.toggle('hidden', !n); $('openCount').textContent = n;
+  if (S.modal === 'tables') showTables();
+  if (S.screen === 'admin' && S.pane === 'dash') renderDashTables();
+}
+function loadTable(t) {
+  t = String(t || '').trim().slice(0, 14) || '-';
+  if (t === S.table) return;
+  flushSync();
+  S.table = t; save('pos_table', t);
+  $('disc').value = ''; $('recv').value = '';
+  adopt(S.open[tkey(t)]); renderCart(false);
+}
+function showTables() {
+  S.modal = 'tables';
+  const n = Math.max(1, Math.min(60, Number(S.settings.tables) || 12)), cur = tkey(S.table);
+  const nums = Array.from({ length: n }, (_, i) => String(i + 1));
+  const extra = Object.values(S.open).map(o => String(o.table)).filter(t => !nums.includes(t));
+  const card = t => {
+    const o = S.open[tkey(t)], items = arr(o && o.items), q = items.reduce((s, i) => s + Number(i.qty || 0), 0), pend = items.some(i => (i.sent || 0) !== i.qty);
+    return `<button class="tc ${o ? 'busy' : ''} ${tkey(t) === cur ? 'cur' : ''}" data-t="${esc(t)}"><b>${esc(t)}</b>${o ? `<small>${q} items · ${rs(o.total)}</small><small>${ago(o.updatedAt)} · ${esc(o.by || '')}</small>${pend ? '<small class="pend">● kitchen pending</small>' : ''}` : '<small>Free</small>'}</button>`;
+  };
+  openModal(`🪑 Tables · ${Object.keys(S.open).length} open`, `<div class="tmap">${nums.map(card).join('')}${extra.map(card).join('')}</div>
+    <div class="row" style="margin-top:14px"><input id="tName" class="inp" style="flex:1" placeholder="Takeaway token / customer name" maxlength="14"><button class="btn" id="tGo">Open</button></div>`);
+}
+$('tableBtn').onclick = showTables;
+$('mBody2').addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { loadTable(t.dataset.t); closeModal(); if (S.cart.length && narrow.matches) setSheet(true); return; }
+  if (e.target.id === 'tGo') { const v = $('tName').value.trim(); if (v) { loadTable(v); closeModal(); } return; }
+  const rp = e.target.closest('[data-rp]');
+  if (rp) { const o = S.recent.find(x => x.id === rp.dataset.rp); if (o) printText(buildReceipt(o, true)); }
+});
+$('mBody2').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tName') $('tGo').click(); });
+
+async function showRecent() {
+  S.modal = 'recent';
+  openModal("🧾 Today's orders", '<div class="empty">Loading…</div>');
+  try {
+    const s = await get(fq(R('orders'), orderByChild('dateStr'), equalTo(today()), limitToLast(60)));
+    S.recent = Object.entries(s.val() || {}).map(([id, o]) => ({ id, ...o })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    if (S.modal !== 'recent') return;
+    $('mBody2').innerHTML = S.recent.length ? '<div class="olist">' + S.recent.map(o => `<div class="oi"><div><b>#${esc(o.orderNo || '-')}</b> · ${esc(tableLabel(o.table))} ${o.status === 'void' ? '<span class="tag bad">void</span>' : ''}<br>
+      <small class="muted">${esc(o.timeStr || '')} · ${esc(o.payment)} · ${esc(o.staffName || '')}</small></div>
+      <div style="text-align:right;white-space:nowrap"><b>${rs(o.totalAmount)}</b><br><button class="btn ghost sm" data-rp="${esc(o.id)}">Reprint</button></div></div>`).join('') + '</div>'
+      : '<div class="empty">No orders yet today.</div>';
+  } catch (e) { $('mBody2').innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; }
+}
+$('ordersBtn').onclick = showRecent;
+$('toAdmin').onclick = () => goAdmin(S.pane || 'dash');
+$('toCounter').onclick = goCounter;
+
+/* --- printing --- */
+const PW = () => S.settings.paper === '80' ? 42 : 32;
+const pline = (l, r) => { const W = PW(); r = String(r); l = String(l).slice(0, Math.max(1, W - r.length - 1)); return l + ' '.repeat(Math.max(1, W - l.length - r.length)) + r; };
+const pcenter = s => { const W = PW(); s = String(s).slice(0, W); return ' '.repeat(Math.floor((W - s.length) / 2)) + s; };
+const HR = () => '-'.repeat(PW());
+function printText(t) { const r = $('receipt'); r.style.width = (S.settings.paper === '80' ? 76 : 54) + 'mm'; r.textContent = t; window.print(); }
+function buildReceipt(o, copy) {
+  const st = S.settings;
+  let r = pcenter(st.name || 'SUSARA CAFFE') + '\n';
+  if (st.address) r += pcenter(st.address) + '\n';
+  if (st.phone) r += pcenter('Ph: ' + st.phone) + '\n';
+  if (st.pan) r += pcenter('PAN/VAT: ' + st.pan) + '\n';
+  if (copy) r += pcenter('** COPY **') + '\n';
+  r += HR() + '\n' + pline(tableLabel(o.table), o.orderNo ? 'Bill #' + o.orderNo : '') + '\n' + pline(o.type || 'Dine-in', o.staffName || '') + '\n' + `${o.dateStr}  ${o.timeStr}\n` + HR() + '\n';
+  arr(o.items).forEach(i => { r += pline(`${i.qty} x ${i.name}`, i.price * i.qty) + '\n'; if (i.note) r += '   - ' + i.note + '\n'; });
+  r += HR() + '\n';
+  if (o.discount || o.service || o.vat) r += pline('Subtotal', o.subtotal) + '\n';
+  if (o.discount) r += pline('Discount', '-' + o.discount) + '\n';
+  if (o.service) r += pline(`Service ${o.serviceRate}%`, o.service) + '\n';
+  if (o.vat) r += pline(`VAT ${o.vatRate}%`, o.vat) + '\n';
+  r += pline('TOTAL Rs', o.totalAmount) + '\n' + pline('Paid by', o.payment) + '\n';
+  if (o.payment === 'Cash' && o.change > 0) r += pline('Received', o.received) + '\n' + pline('Change', o.change) + '\n';
+  if (o.note) r += HR() + '\nNote: ' + o.note + '\n';
+  return r + HR() + '\n' + pcenter(st.footer || 'Thank you!') + '\n\n\n';
+}
+function sendKOT() {
+  const lines = S.cart.map(i => ({ ...i, d: i.qty - (i.sent || 0) })).filter(i => i.d !== 0);
+  if (!lines.length) return toast('Nothing new for the kitchen');
+  let r = pcenter('*** KITCHEN ORDER ***') + '\n' + HR() + '\n' + pline(tableLabel(S.table).toUpperCase(), S.otype.toUpperCase()) + '\n' + pline(new Date().toLocaleTimeString(), S.user.name) + '\n' + HR() + '\n';
+  lines.filter(i => i.d > 0).forEach(i => { r += `${i.d} x ${i.name}\n`; if (i.note) r += `   >> ${i.note}\n`; });
+  const cx = lines.filter(i => i.d < 0);
+  if (cx.length) { r += HR() + '\nCANCEL:\n'; cx.forEach(i => r += `${-i.d} x ${i.name}\n`); }
+  const note = $('note').value.trim(); if (note) r += HR() + '\nNOTE: ' + note + '\n';
+  S.cart.forEach(i => i.sent = i.qty); renderCart();
+  printText(r + '\n\n\n'); toast(`KOT sent · ${tableLabel(S.table)}`);
+}
+async function nextNo(d) {
+  try { const r = await Promise.race([runTransaction(R('counters/' + d), v => (v || 0) + 1), new Promise((_, j) => setTimeout(j, 2500))]); return r.snapshot.val(); }
+  catch { return null; }
+}
+async function pay() {
+  if (!S.cart.length || S.busy) return;
+  const c = calc(), t = c.total, rv = Number($('recv').value) || 0;
+  if (S.method === 'Cash' && rv && rv < t) return toast('Cash received is less than the total', true);
+  if (S.otype === 'Dine-in' && S.cart.some(i => (i.sent || 0) < i.qty) && !confirm('Some items were not sent to the kitchen (KOT). Take payment anyway?')) return;
+  S.busy = true; totals();
+  try {
+    clearTimeout(S.syncT); S.syncT = null;
+    const now = new Date(), dateStr = ds(now), monthStr = dateStr.slice(0, 7), no = await nextNo(dateStr);
+    const o = {
+      orderNo: no, table: S.table, type: S.otype, items: S.cart.map(({ id, name, price, qty, note }) => ({ id, name, price, qty, note: note || '' })),
+      subtotal: c.sub, discount: c.disc, service: c.svc, serviceRate: Number(S.settings.service) || 0, vat: c.vat, vatRate: Number(S.settings.vat) || 0, totalAmount: t,
+      payment: S.method, received: S.method === 'Cash' ? (rv || t) : t, change: S.method === 'Cash' && rv ? rv - t : 0, note: $('note').value.trim(),
+      staffId: S.user.id, staffName: S.user.name, status: 'paid', device: DEVICE, timestamp: serverTimestamp(), dateStr, monthStr, timeStr: now.toLocaleTimeString()
+    };
+    const key = push(R('orders')).key, up = { [`${ROOT}/orders/${key}`]: o, [`${ROOT}/open/${tkey(S.table)}`]: null };
+    for (const p of ['daily/' + dateStr, 'monthly/' + monthStr]) {
+      const b = `${ROOT}/reports/${p}`;
+      up[b + '/sales'] = increment(t); up[b + '/orders'] = increment(1); up[b + '/discount'] = increment(c.disc);
+      up[b + '/service'] = increment(c.svc); up[b + '/vat'] = increment(c.vat); up[b + '/' + (S.method === 'Cash' ? 'cash' : 'digital')] = increment(t);
+      S.cart.forEach(i => { up[`${b}/items/${i.id}/name`] = i.name; up[`${b}/items/${i.id}/qty`] = increment(i.qty); up[`${b}/items/${i.id}/revenue`] = increment(i.price * i.qty); });
+    }
+    S.lastWrite = Date.now();
+    update(ref(db), up).catch(e => toast('Save failed: ' + e.message, true));
+    S.busy = false;
+    printText(buildReceipt(o));
+    resetOrder(); setSheet(false);
+    toast(no ? `Bill #${no} saved ✓` : 'Bill saved ✓');
+  } finally { S.busy = false; totals(); }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.modal) return closeModal();
+  if (S.screen !== 'counter' || S.modal) return;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (e.key === '/' && !typing) { e.preventDefault(); $('search').focus(); }
+  else if (e.key === 'Escape' && S.q) { $('search').value = ''; S.q = ''; renderMenu(); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); pay(); }
+});
+
+/* ================= ADMIN ================= */
+function goAdmin(p) {
+  if (!isAdmin()) return goCounter();
+  show('admin'); save('pos_screen', 'admin');
+  if (!S.adminInit) { S.adminInit = true; initAdmin(); }
+  pane(p || 'dash');
+}
+function pane(p) {
+  S.pane = p; save('pos_pane', p);
+  [...$('side').children].forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $$('.pane').forEach(x => x.classList.toggle('hidden', x.id !== 'p-' + p));
+  ({ dash: renderDash, reports: renderReports, menu: renderMenuAdmin, staff: renderStaff, cash: renderCash, settings: fillSettings })[p]?.();
+  window.scrollTo(0, 0);
+}
+$('side').onclick = e => { const b = e.target.closest('button'); if (b) pane(b.dataset.p); };
+function initAdmin() {
+  const t = today();
+  $('fDate').value = t; $('fMonth').value = t.slice(0, 7); $('fFrom').value = addDays(t, -6); $('fTo').value = t; $('cDate').value = t;
+  onValue(R('register'), s => { S.register = s.val() || {}; if (S.pane === 'cash') renderCash(true); if (S.pane === 'reports') renderReports(); });
+  watchToday(); loadPeriod(); watchCash();
+  setInterval(() => { if (S.todayKey !== today()) watchToday(); }, 60000);
+}
+function watchToday() {
+  S.unsub.today && S.unsub.today(); S.unsub.d7 && S.unsub.d7();
+  const t = today(); S.todayKey = t;
+  S.unsub.today = onValue(fq(R('orders'), orderByChild('dateStr'), equalTo(t)), s => { S.todayOrders = s.val() || {}; if (S.pane === 'dash') renderDash(); if (S.pane === 'staff') renderStaff(); });
+  S.unsub.d7 = onValue(fq(R('reports/daily'), orderByKey(), startAt(addDays(t, -6)), endAt(t)), s => { S.d7 = s.val() || {}; if (S.pane === 'dash') renderDash(); });
+}
+function bars(data) {
+  const max = Math.max(1, ...data.map(d => d[1]));
+  const short = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : String(Math.round(v));
+  return `<div class="bars">${data.map(([l, v]) => `<div class="bcol" title="${esc(l)}: ${rs(v)}"><div class="bval">${v ? short(v) : ''}</div><div class="bar ${v ? '' : 'z'}" style="height:${Math.max(1, v / max * 100).toFixed(1)}%"></div><div class="blbl">${esc(l)}</div></div>`).join('')}</div>`;
+}
+function stack(title, parts) {
+  const tot = parts.reduce((s, p) => s + p[1], 0) || 1;
+  return `<div class="split"><div class="lb">${title}</div><div class="stack">${parts.map(p => `<div style="width:${p[1] / tot * 100}%;background:${p[2]}"></div>`).join('')}</div><div class="legend">${parts.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[0])} ${rs(p[1])}</span>`).join('')}</div></div>`;
+}
+
+/* --- dashboard --- */
+function renderDash() {
+  const h = new Date().getHours();
+  $('greet').textContent = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  $('dashDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const os = Object.entries(S.todayOrders).map(([id, o]) => ({ id, ...o })).filter(o => o.status !== 'void').sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  let sales = 0, cash = 0; const items = {};
+  os.forEach(o => { const a = Number(o.totalAmount || 0); sales += a; if ((o.payment || 'Cash') === 'Cash') cash += a; arr(o.items).forEach(i => { const x = items[i.name] || (items[i.name] = { q: 0, r: 0 }); x.q += Number(i.qty); x.r += i.price * i.qty; }); });
+  $('dSales').textContent = rs(sales); $('dOrders').textContent = os.length; $('dAvg').textContent = rs(os.length ? sales / os.length : 0);
+  $('dCash').textContent = rs(cash); $('dDig').textContent = rs(sales - cash);
+  const t = today(), d7 = S.d7 || {}, series = [];
+  for (let i = 6; i >= 0; i--) { const d = addDays(t, -i); series.push([i ? new Date(d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short' }) : 'Today', Number(d7[d]?.sales || 0)]); }
+  $('d7').innerHTML = bars(series);
+  const top = Object.entries(items).sort((a, b) => b[1].q - a[1].q).slice(0, 6), mx = top[0]?.[1].q || 1;
+  $('dTop').innerHTML = top.length ? top.map(([n, x], i) => `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:.88rem"><b>${['🥇','🥈','🥉'][i] || '·'} ${esc(n)}</b><span class="muted">${x.q} sold</span></div><div class="stack" style="height:7px;margin-top:4px"><div style="width:${x.q / mx * 100}%;background:var(--car)"></div></div></div>`).join('') : '<div class="empty" style="padding:20px">No sales yet today.</div>';
+  $('dRecent').innerHTML = os.slice(0, 7).map(o => `<div class="oi"><div><b>#${esc(o.orderNo || '-')}</b> · ${esc(tableLabel(o.table))}<br><small class="muted">${esc(o.timeStr || '')} · ${esc(o.staffName || '')} · ${esc(o.payment)}</small></div><b>${rs(o.totalAmount)}</b></div>`).join('') || '<div class="empty" style="padding:20px">No orders yet.</div>';
+  renderDashTables();
+}
+function renderDashTables() {
+  const list = Object.values(S.open);
+  $('dOpen').textContent = list.length;
+  $('dTables').innerHTML = list.map(o => `<div class="oi"><div><b>${esc(tableLabel(o.table))}</b><br><small class="muted">${arr(o.items).reduce((s, i) => s + Number(i.qty), 0)} items · ${ago(o.updatedAt)} · ${esc(o.by || '')}</small></div><b>${rs(o.total)}</b></div>`).join('') || '<div class="empty" style="padding:20px">All tables are free.</div>';
+}
+
+/* --- reports --- */
+function period() {
+  if (S.mode === 'daily') return [$('fDate').value, $('fDate').value];
+  if (S.mode === 'monthly') { const m = $('fMonth').value; return m ? [m + '-01', m + '-31'] : ['', '']; }
+  let a = $('fFrom').value, b = $('fTo').value; if (a && b && a > b) [a, b] = [b, a]; return [a, b];
+}
+function loadPeriod() {
+  const [a, b] = period(); if (!a || !b) return;
+  S.unsub.po && S.unsub.po(); S.unsub.pe && S.unsub.pe();
+  S.pOrders = {}; S.pExp = {};
+  S.unsub.po = onValue(fq(R('orders'), orderByChild('dateStr'), startAt(a), endAt(b)), s => { S.pOrders = s.val() || {}; if (S.pane === 'reports') renderReports(); }, e => toast('Could not load orders: ' + e.message, true));
+  S.unsub.pe = onValue(fq(R('expenses'), orderByKey(), startAt(a), endAt(b)), s => { S.pExp = s.val() || {}; if (S.pane === 'reports') renderReports(); }, () => {});
+}
+$('modeSg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.mode = b.dataset.m; [...$('modeSg').children].forEach(x => x.classList.toggle('on', x === b));
+  $('fD').classList.toggle('hidden', S.mode !== 'daily'); $('fM').classList.toggle('hidden', S.mode !== 'monthly'); $('fR').classList.toggle('hidden', S.mode !== 'range');
+  loadPeriod(); renderReports();
+};
+['fDate', 'fMonth', 'fFrom', 'fTo'].forEach(id => $(id).addEventListener('change', () => { loadPeriod(); renderReports(); }));
+$('qYest').onclick = () => { $('fDate').value = addDays(today(), -1); $('modeSg').children[0].click(); };
+$('q7').onclick = () => { $('fFrom').value = addDays(today(), -6); $('fTo').value = today(); $('modeSg').children[2].click(); };
+$('rSearch').oninput = () => renderReports();
+function renderReports() {
+  const [a, b] = period(), daily = S.mode === 'daily', q = $('rSearch').value.trim().toLowerCase();
+  $('repTitle').textContent = daily ? a : S.mode === 'monthly' ? $('fMonth').value : `${a} → ${b}`;
+  const M = { s: 0, n: 0, cash: 0, dig: 0, disc: 0, tax: 0, vat: 0, vn: 0, va: 0 }, items = {}, staff = {}, types = {}, time = {};
+  let rows = '';
+  Object.keys(S.pOrders).sort((x, y) => (S.pOrders[y].timestamp || 0) - (S.pOrders[x].timestamp || 0)).forEach(id => {
+    const o = S.pOrders[id], amt = Number(o.totalAmount || 0), pay = o.payment || 'Cash', v = o.status === 'void';
+    if (v) { M.vn++; M.va += amt; }
+    else {
+      M.s += amt; M.n++; M.disc += Number(o.discount || 0); M.tax += Number(o.service || 0) + Number(o.vat || 0); M.vat += Number(o.vat || 0);
+      pay === 'Cash' ? M.cash += amt : M.dig += amt;
+      arr(o.items).forEach(i => { const x = items[i.name] || (items[i.name] = { q: 0, r: 0 }); x.q += Number(i.qty); x.r += i.price * i.qty; });
+      const sn = o.staffName || '—', st = staff[sn] || (staff[sn] = { n: 0, a: 0 }); st.n++; st.a += amt;
+      types[o.type || 'Dine-in'] = (types[o.type || 'Dine-in'] || 0) + amt;
+      const k = daily ? (o.timestamp ? new Date(o.timestamp).getHours() : parseInt(o.timeStr) || 0) : o.dateStr; time[k] = (time[k] || 0) + amt;
+    }
+    const hay = `${o.orderNo} ${o.table} ${o.staffName} ${pay} ${arr(o.items).map(i => i.name).join(' ')}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    rows += `<tr class="${v ? 'void' : ''}"><td>${o.orderNo ? '#' + esc(o.orderNo) : '-'}</td><td style="white-space:nowrap">${daily ? '' : esc(o.dateStr) + '<br>'}${esc(o.timeStr || '')}</td><td>${esc(o.table)}</td>
+      <td>${arr(o.items).map(i => `${esc(i.name)} ×${Number(i.qty)}`).join(', ')}${o.type && o.type !== 'Dine-in' ? ` <span class="tag blue">${esc(o.type)}</span>` : ''}${o.discount ? ` <span class="tag car">−${rs(o.discount)}</span>` : ''}${o.note ? `<br><small class="muted">${esc(o.note)}</small>` : ''}${v ? `<br><span class="tag bad">void</span> <small class="muted">${esc(o.voidReason || '')}</small>` : ''}</td>
+      <td>${esc(pay)}</td><td>${esc(o.staffName || '-')}</td><td class="n"><b>${rs(amt)}</b></td><td>${v ? '' : `<button class="btn bad sm" data-void="${esc(id)}">Void</button>`}</td></tr>`;
+  });
+  $('rOrdersT').innerHTML = rows || '<tr><td colspan="8" class="empty">No orders for this period.</td></tr>';
+  $('rItems').innerHTML = Object.entries(items).sort((x, y) => y[1].q - x[1].q).map(([n, x]) => `<tr><td>${esc(n)}</td><td class="n">${x.q}</td><td class="n">${rs(x.r)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sales.</td></tr>';
+  $('rStaff').innerHTML = Object.entries(staff).sort((x, y) => y[1].a - x[1].a).map(([n, x]) => `<tr><td>${esc(n)}</td><td class="n">${x.n}</td><td class="n">${rs(x.a)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sales.</td></tr>';
+  let exp = 0; Object.values(S.pExp).forEach(d => Object.values(d || {}).forEach(x => exp += Number(x.amount || 0)));
+  $('rSales').textContent = rs(M.s); $('rOrders').textContent = M.n; $('rAvg').textContent = rs(M.n ? M.s / M.n : 0);
+  $('rCash').textContent = rs(M.cash); $('rDig').textContent = rs(M.dig); $('rDisc').textContent = rs(M.disc); $('rTax').textContent = rs(M.tax);
+  $('rExp').textContent = rs(exp); $('rNet').textContent = rs(M.s - exp); $('rVoid').textContent = M.vn ? `${M.vn} · ${rs(M.va)}` : '0';
+  let series = [];
+  if (daily) { const hs = Object.keys(time).map(Number), lo = Math.min(7, ...hs), hi = Math.max(21, ...hs); for (let h = lo; h <= hi; h++) series.push([`${h % 12 || 12}${h < 12 ? 'a' : 'p'}`, time[h] || 0]); $('chartTitle').textContent = 'Sales by hour'; }
+  else { const end = b > today() ? today() : b; for (let d = a, i = 0; d <= end && i < 62; d = addDays(d, 1), i++) series.push([d.slice(8), time[d] || 0]); $('chartTitle').textContent = 'Sales by day'; }
+  $('rChart').innerHTML = bars(series);
+  const tc = { 'Dine-in': '#c8742c', Takeaway: '#3d7fd6', Delivery: '#9b5de5' };
+  $('rSplit').innerHTML = M.n ? stack('Payment', [['Cash', M.cash, '#2f9e6e'], ['QR / Card', M.dig, '#3d7fd6']]) + stack('Order type', Object.entries(types).map(([k, v]) => [k, v, tc[k] || '#8a7464'])) +
+    stack('Money split', [['Café keeps', Math.max(0, M.s - M.vat - exp), '#2f9e6e'], ['VAT', M.vat, '#e0a43c'], ['Expenses', exp, '#d64545']]) : '<div class="empty" style="padding:20px">No sales in this period.</div>';
+}
+$('rOrdersT').addEventListener('click', async e => {
+  const b = e.target.closest('[data-void]'); if (!b) return;
+  const id = b.dataset.void, o = S.pOrders[id]; if (!o || o.status === 'void') return;
+  const reason = prompt(`Void bill #${o.orderNo || '-'} (${tableLabel(o.table)}, ${rs(o.totalAmount)})?\nIt will be removed from sales.\n\nReason:`);
+  if (reason === null) return; if (!reason.trim()) return toast('Please give a reason', true);
+  const t = Number(o.totalAmount || 0), up = {}, base = `${ROOT}/orders/${id}`;
+  Object.assign(up, { [base + '/status']: 'void', [base + '/voidReason']: reason.trim().slice(0, 100), [base + '/voidedBy']: S.user.name, [base + '/voidedAt']: serverTimestamp() });
+  for (const p of ['daily/' + o.dateStr, 'monthly/' + (o.monthStr || o.dateStr.slice(0, 7))]) {
+    const k = `${ROOT}/reports/${p}`;
+    up[k + '/sales'] = increment(-t); up[k + '/orders'] = increment(-1); up[k + '/discount'] = increment(-Number(o.discount || 0));
+    up[k + '/service'] = increment(-Number(o.service || 0)); up[k + '/vat'] = increment(-Number(o.vat || 0));
+    up[k + '/' + ((o.payment || 'Cash') === 'Cash' ? 'cash' : 'digital')] = increment(-t); up[k + '/voids'] = increment(1); up[k + '/voidAmount'] = increment(t);
+    arr(o.items).forEach(i => { up[`${k}/items/${i.id}/qty`] = increment(-Number(i.qty)); up[`${k}/items/${i.id}/revenue`] = increment(-i.price * i.qty); });
+  }
+  try { await update(ref(db), up); toast('Bill voided'); } catch (err) { toast('Could not void: ' + err.message, true); }
+});
+$('csvBtn').onclick = () => {
+  const [a, b] = period(), cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['Bill #', 'Date', 'Time', 'Table', 'Type', 'Items', 'Subtotal', 'Discount', 'Service', 'VAT', 'Total', 'Payment', 'Staff', 'Status', 'Note'];
+  const lines = Object.values(S.pOrders).sort((x, y) => (x.timestamp || 0) - (y.timestamp || 0)).map(o => [o.orderNo, o.dateStr, o.timeStr, o.table, o.type, arr(o.items).map(i => `${i.name} x${i.qty}`).join('; '),
+    o.subtotal, o.discount, o.service, o.vat, o.totalAmount, o.payment, o.staffName, o.status, [o.note, o.voidReason].filter(Boolean).join(' | ')].map(cell).join(','));
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob(['﻿' + [head.map(cell).join(','), ...lines].join('\n')], { type: 'text/csv' }));
+  l.download = `cafe-sales_${a}_to_${b}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+};
+$('printRep').onclick = () => {
+  const [a, b] = period(), g = id => $(id).textContent;
+  let r = pcenter(S.settings.name) + '\n' + pcenter('SALES SUMMARY') + '\n' + pcenter(a === b ? a : `${a} to ${b}`) + '\n' + HR() + '\n';
+  [['Net sales', 'rSales'], ['Orders', 'rOrders'], ['Cash', 'rCash'], ['QR / Card', 'rDig'], ['Discounts', 'rDisc'], ['Service+VAT', 'rTax'], ['Expenses', 'rExp'], ['Sales-Expenses', 'rNet'], ['Voided', 'rVoid']].forEach(([l, id]) => r += pline(l, g(id)) + '\n');
+  r += HR() + '\nTOP ITEMS\n';
+  [...$('rItems').querySelectorAll('tr')].slice(0, 10).forEach(tr => { const td = tr.children; if (td.length === 3) r += pline(`${td[1].textContent} x ${td[0].textContent}`, td[2].textContent) + '\n'; });
+  printText(r + HR() + '\nPrinted ' + new Date().toLocaleString() + '\n\n\n');
+};
+$('rebuildBtn').onclick = async () => {
+  if (!confirm('Recalculate all saved totals from every bill? Use this only if numbers look wrong.')) return;
+  try {
+    const all = (await get(R('orders'))).val() || {}, daily = {}, monthly = {};
+    const mk = () => ({ sales: 0, orders: 0, cash: 0, digital: 0, discount: 0, service: 0, vat: 0, voids: 0, voidAmount: 0, items: {} });
+    Object.values(all).forEach(o => {
+      if (!o.dateStr) return; const t = Number(o.totalAmount || 0);
+      [[daily, o.dateStr], [monthly, o.dateStr.slice(0, 7)]].forEach(([m, k]) => {
+        const r = m[k] || (m[k] = mk());
+        if (o.status === 'void') { r.voids++; r.voidAmount += t; return; }
+        r.sales += t; r.orders++; r.discount += Number(o.discount || 0); r.service += Number(o.service || 0); r.vat += Number(o.vat || 0);
+        (o.payment || 'Cash') === 'Cash' ? r.cash += t : r.digital += t;
+        arr(o.items).forEach(i => { const x = r.items[i.id] || (r.items[i.id] = { name: i.name, qty: 0, revenue: 0 }); x.qty += Number(i.qty); x.revenue += i.price * i.qty; });
+      });
+    });
+    await set(R('reports'), { daily, monthly }); toast(`Rebuilt from ${Object.keys(all).length} bills ✓`);
+  } catch (e) { toast('Failed: ' + e.message, true); }
+};
+
+/* --- menu admin --- */
+$('mSearch').oninput = e => { S.mQ = e.target.value.trim().toLowerCase(); renderMenuAdmin(); };
+function renderMenuAdmin() {
+  const cats = [...new Set([...DEFAULT_MENU.map(x => x[2]), ...S.menu.map(i => i.category)])].filter(Boolean);
+  $('catList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  const out = S.menu.filter(i => i.available === false).length;
+  $('mCount').textContent = S.menu.length ? `${S.menu.length} items${out ? ` · ${out} sold out` : ''}` : '';
+  if (!S.menu.length) { $('mBody').innerHTML = '<tr><td colspan="6" class="empty">No items yet. Add one above or click “Load starter menu”.</td></tr>'; return; }
+  $('mBody').innerHTML = S.menu.filter(i => !S.mQ || `${i.name} ${i.category}`.toLowerCase().includes(S.mQ))
+    .sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name))
+    .map(i => { const id = esc(i.id); return `<tr data-id="${id}">
+      <td><div class="row" style="flex-wrap:nowrap"><div class="thumb">${okPhoto(i.photo) ? `<img src="${esc(i.photo)}" alt="">` : iconFor(i.name)}</div><div style="display:flex;flex-direction:column;gap:2px"><label class="lnk">Upload<input type="file" accept="image/*" hidden data-photo="${id}"></label>${i.photo ? `<button class="lnk bad" data-unphoto="${id}">Remove</button>` : ''}</div></div></td>
+      <td><input class="tinp" data-f="name" value="${esc(i.name)}" maxlength="40" style="font-weight:700;min-width:150px"></td>
+      <td><input class="tinp" data-f="category" list="catList" value="${esc(i.category)}" style="min-width:130px"></td>
+      <td><input class="tinp" data-f="price" type="number" min="0" value="${Number(i.price)}" style="width:90px"></td>
+      <td><label class="sw"><input type="checkbox" data-avail="${id}" ${i.available === false ? '' : 'checked'}><span></span></label></td>
+      <td style="white-space:nowrap"><button class="btn ok sm" data-save="${id}">Save</button> <button class="btn ghost sm" data-del="${id}">🗑</button></td></tr>`; }).join('');
+}
+$('mBody').addEventListener('click', async e => {
+  const sv = e.target.closest('[data-save]'), dl = e.target.closest('[data-del]'), up = e.target.closest('[data-unphoto]');
+  if (sv) {
+    const tr = sv.closest('tr'), f = n => tr.querySelector(`[data-f="${n}"]`).value.trim();
+    const name = f('name'), category = f('category'), price = Number(f('price'));
+    if (!name || !category || !(price >= 0)) return toast('Enter a name, category and price', true);
+    await update(R('menu/' + sv.dataset.save), { name, category, price }); toast('Saved ✓');
+  }
+  if (dl && confirm('Delete this item from the menu?')) await remove(R('menu/' + dl.dataset.del));
+  if (up && confirm('Remove this photo?')) await update(R('menu/' + up.dataset.unphoto), { photo: null });
+});
+$('mBody').addEventListener('change', async e => {
+  if (e.target.dataset.avail) { await update(R('menu/' + e.target.dataset.avail), { available: e.target.checked }); toast(e.target.checked ? 'Back on sale' : 'Marked sold out'); }
+  if (e.target.dataset.photo) {
+    const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f);
+    try { await update(R('menu/' + e.target.dataset.photo), { photo: await toThumb(url) }); toast('Photo saved ✓'); } catch (err) { toast('Could not save photo', true); }
+    URL.revokeObjectURL(url);
+  }
+});
+$('niBtn').onclick = async () => {
+  const name = $('niName').value.trim(), price = Number($('niPrice').value), category = $('niCat').value.trim();
+  if (!name || !category || !(price > 0)) return toast('Enter name, price and category', true);
+  await push(R('menu'), { name, price, category, available: true });
+  $('niName').value = ''; $('niPrice').value = ''; $('niName').focus(); toast(`${name} added ✓`);
+};
+$('seedBtn').onclick = async () => {
+  if (!confirm(S.menu.length ? 'Replace the whole menu with the starter menu? Your current items and photos will be removed.' : 'Load the 45-item starter menu?')) return;
+  const all = {}; DEFAULT_MENU.forEach(([n, p, c]) => all[push(R('menu')).key] = { name: n, price: p, category: c, available: true });
+  await set(R('menu'), all); toast('Starter menu loaded ✓');
+};
+function toThumb(src, cors) {
+  return new Promise((res, rej) => {
+    const img = new Image(); if (cors) img.crossOrigin = 'anonymous';
+    img.onload = () => { const W = 320, H = 240, c = document.createElement('canvas'); c.width = W; c.height = H; const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
+      c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h); try { res(c.toDataURL('image/jpeg', .7)); } catch (e) { rej(e); } };
+    img.onerror = () => rej(new Error('image load failed')); img.src = src;
+  });
+}
+$('autoPhotoBtn').onclick = async () => {
+  const todo = S.menu.filter(i => !i.photo); if (!todo.length) return toast('All items already have photos');
+  if (!confirm(`Find photos for ${todo.length} items from Wikipedia? Check them afterwards.`)) return;
+  const btn = $('autoPhotoBtn'), cache = {}; let n = 0, added = 0; btn.disabled = true;
+  for (const i of todo) {
+    btn.textContent = `Working… ${++n}/${todo.length}`;
+    const hit = ICONS.find(x => x[0].test(i.name)); if (!hit) continue;
+    try {
+      if (!(hit[2] in cache)) { const j = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(hit[2]))).json(); cache[hit[2]] = j.thumbnail ? await toThumb(j.thumbnail.source, true) : null; }
+      if (cache[hit[2]]) { await update(R('menu/' + i.id), { photo: cache[hit[2]] }); added++; }
+    } catch { cache[hit[2]] = null; }
+  }
+  btn.disabled = false; btn.textContent = '📷 Auto-fill photos'; toast(`Added ${added} photos`);
+};
+
+/* --- staff --- */
+function renderStaff() {
+  const sales = {}; Object.values(S.todayOrders).forEach(o => { if (o.status !== 'void') sales[o.staffId] = (sales[o.staffId] || 0) + Number(o.totalAmount || 0); });
+  $('uBody').innerHTML = Object.entries(S.users || {}).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, u]) => `<tr>
+    <td><div class="row" style="flex-wrap:nowrap"><span class="av sm" style="background:${colorFor(u.name)}">${esc(initials(u.name))}</span><b>${esc(u.name)}</b>${id === S.user.id ? ' <span class="tag">you</span>' : ''}</div></td>
+    <td><select class="tinp" data-role="${esc(id)}" style="width:auto"><option value="staff" ${u.role !== 'admin' ? 'selected' : ''}>Staff</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></td>
+    <td class="n">${rs(sales[id] || 0)}</td>
+    <td><label class="sw"><input type="checkbox" data-act="${esc(id)}" ${u.active ? 'checked' : ''}><span></span></label></td>
+    <td style="white-space:nowrap"><button class="btn dark sm" data-pin="${esc(id)}">New PIN</button> ${id === S.user.id ? '' : `<button class="btn ghost sm" data-udel="${esc(id)}">🗑</button>`}</td></tr>`).join('');
+}
+const activeAdmins = except => Object.entries(S.users).filter(([id, u]) => u.active && u.role === 'admin' && id !== except).length;
+$('uBody').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.role) {
+    if (t.value !== 'admin' && activeAdmins(t.dataset.role) === 0) { t.value = 'admin'; return toast('Keep at least one active admin', true); }
+    await update(R('users/' + t.dataset.role), { role: t.value }); toast('Role updated');
+  }
+  if (t.dataset.act) {
+    const id = t.dataset.act;
+    if (!t.checked && (id === S.user.id || (S.users[id].role === 'admin' && activeAdmins(id) === 0))) { t.checked = true; return toast(id === S.user.id ? "You can't turn yourself off" : 'Keep at least one active admin', true); }
+    await update(R('users/' + id), { active: t.checked }); toast(t.checked ? 'Turned on' : 'Turned off — locked out now');
+  }
+});
+$('uBody').addEventListener('click', async e => {
+  const p = e.target.closest('[data-pin]'), d = e.target.closest('[data-udel]');
+  if (p) setNewPin(p.dataset.pin);
+  if (d) {
+    const id = d.dataset.udel, u = S.users[id];
+    if (u.role === 'admin' && activeAdmins(id) === 0) return toast('Keep at least one active admin', true);
+    if (confirm(`Delete ${u.name}? Their past bills stay in reports.`)) { await remove(R('users/' + id)); toast('Deleted'); }
+  }
+});
+async function setNewPin(id) {
+  const u = S.users[id]; if (!u) return;
+  const a = prompt(`New 4-digit PIN for ${u.name}:`); if (a === null) return;
+  if (!validPin(a)) return toast('PIN must be exactly 4 numbers', true);
+  const b = prompt('Type the new PIN again:'); if (b !== a) return toast('PINs did not match', true);
+  await update(R('users/' + id), { pin: await hashPin(id, a) }); toast(`PIN changed for ${u.name} ✓`);
+}
+$('nuBtn').onclick = async () => {
+  const name = $('nuName').value.trim(), role = $('nuRole').value, pin = $('nuPin').value;
+  if (!name) return toast('Enter a name', true);
+  if (!validPin(pin)) return toast('PIN must be exactly 4 numbers', true);
+  if (Object.values(S.users).some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('Someone already has that name', true);
+  const id = push(R('users')).key;
+  await set(R('users/' + id), { name, role, active: true, pin: await hashPin(id, pin), createdAt: new Date().toISOString() });
+  $('nuName').value = ''; $('nuPin').value = ''; toast(`${name} added ✓ — they can log in now`);
+};
+$('myPinBtn').onclick = () => setNewPin(S.user.id);
+
+/* --- cash & expenses --- */
+let cashSales = 0, cashExp = {};
+function watchCash() {
+  S.unsub.cs && S.unsub.cs(); S.unsub.ce && S.unsub.ce();
+  const d = $('cDate').value; cashSales = 0; cashExp = {};
+  S.unsub.cs = onValue(R(`reports/daily/${d}/cash`), s => { cashSales = Number(s.val()) || 0; if (S.pane === 'cash') renderCash(); });
+  S.unsub.ce = onValue(R(`expenses/${d}`), s => { cashExp = s.val() || {}; if (S.pane === 'cash') renderCash(); });
+  renderCash(true);
+}
+$('cDate').onchange = watchCash;
+function renderCash(fill) {
+  const d = $('cDate').value, reg = S.register[d] || {};
+  if (fill || document.activeElement?.closest('#p-cash') == null) { $('cOpenIn').value = reg.opening ?? ''; $('cCloseIn').value = reg.closingActual ?? ''; $('cNotes').value = reg.notes || ''; }
+  let fromDrawer = 0, total = 0;
+  const rows = Object.entries(cashExp).sort((a, b) => (a[1].at || '').localeCompare(b[1].at || '')).map(([id, x]) => {
+    const v = Number(x.amount || 0); total += v; if (x.paidFrom !== 'other') fromDrawer += v;
+    return `<tr><td>${esc(x.desc)} <small class="muted">· ${esc(x.by || '')}</small></td><td>${esc(x.category || '-')}</td><td>${x.paidFrom === 'other' ? 'Bank / other' : 'Cash drawer'}</td><td class="n">${rs(v)}</td><td><button class="btn ghost sm" data-edel="${esc(id)}">🗑</button></td></tr>`;
+  }).join('');
+  $('eBody').innerHTML = rows ? rows + `<tr><td colspan="3"><b>Total</b></td><td class="n"><b>${rs(total)}</b></td><td></td></tr>` : '<tr><td colspan="5" class="muted">No expenses for this day.</td></tr>';
+  const open = Number(reg.opening || 0), expected = open + cashSales - fromDrawer;
+  const has = reg.closingActual !== undefined && reg.closingActual !== null, v = has ? Number(reg.closingActual) - expected : null;
+  $('cOpen').textContent = rs(open); $('cSales').textContent = rs(cashSales); $('cExp').textContent = rs(fromDrawer); $('cExpected').textContent = rs(expected);
+  $('cCounted').textContent = has ? rs(reg.closingActual) : '–';
+  $('cVar').textContent = v === null ? '–' : v === 0 ? 'Exact ✓' : `${v > 0 ? '+' : ''}${rs(v)}`;
+  $('cVar').style.color = v === null || v === 0 ? 'var(--ok)' : v < 0 ? 'var(--bad)' : 'var(--blue)';
+}
+$('cSave').onclick = async () => {
+  const d = $('cDate').value, o = $('cOpenIn').value, c = $('cCloseIn').value;
+  if (Number(o) < 0 || Number(c) < 0) return toast('Amounts cannot be negative', true);
+  const rec = { opening: Number(o || 0), notes: $('cNotes').value.trim(), by: S.user.name, updatedAt: new Date().toISOString() };
+  if (c !== '') rec.closingActual = Number(c);
+  await set(R('register/' + d), rec); toast('Cash drawer saved ✓');
+};
+$('eAdd').onclick = async () => {
+  const d = $('cDate').value, desc = $('eDesc').value.trim(), amount = Number($('eAmt').value);
+  if (!desc || !(amount > 0)) return toast('Enter what it was and the amount', true);
+  await push(R('expenses/' + d), { desc: desc.slice(0, 80), category: $('eCat').value.trim() || 'Other', amount, paidFrom: $('eFrom').value, by: S.user.name, at: new Date().toISOString() });
+  $('eDesc').value = ''; $('eAmt').value = ''; $('eDesc').focus();
+};
+$('eBody').addEventListener('click', async e => { const b = e.target.closest('[data-edel]'); if (b && confirm('Delete this expense?')) await remove(R(`expenses/${$('cDate').value}/${b.dataset.edel}`)); });
+
+/* --- settings --- */
+function fillSettings() {
+  const s = S.settings;
+  $('sName').value = s.name; $('sAddr').value = s.address; $('sPhone').value = s.phone; $('sPan').value = s.pan; $('sFooter').value = s.footer;
+  $('sPaper').value = s.paper; $('sSvc').value = s.service || ''; $('sVat').value = s.vat || ''; $('sTables').value = s.tables; $('sLock').value = s.autoLock || '';
+}
+$('sSave').onclick = async () => {
+  const svc = Number($('sSvc').value || 0), vat = Number($('sVat').value || 0), tables = Math.round(Number($('sTables').value) || 12), al = Math.round(Number($('sLock').value) || 0);
+  if (svc < 0 || svc > 30 || vat < 0 || vat > 30) return toast('Service and VAT must be 0–30%', true);
+  await set(R('settings'), { name: $('sName').value.trim() || 'SUSARA CAFFE', address: $('sAddr').value.trim(), phone: $('sPhone').value.trim(), pan: $('sPan').value.trim(),
+    footer: $('sFooter').value.trim() || 'Thank you!', paper: $('sPaper').value, service: svc, vat, tables: Math.min(60, Math.max(1, tables)), autoLock: Math.max(0, al) });
+  toast('Settings saved ✓ — every device updates now');
+};
+</script>
+</body>
+</html>
